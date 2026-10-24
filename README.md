@@ -192,6 +192,10 @@ The project includes a [Render Blueprint](render.yaml) for one-click deployment.
 2. Enter a strong `ADMIN_PASSWORD` when asked. It is stored securely by Render, never in the repository.
 3. Click **Deploy Blueprint**. The site is live in a few minutes, and every push to `main` redeploys it automatically.
 
+To keep an eye on the live site, point an uptime monitor such as [UptimeRobot](https://uptimerobot.com) at
+`https://online-bookstore-and-reader-platform.onrender.com/health`. A 5-minute HTTP(s) or keyword check for `"ok"` works;
+Render's own health check uses the same path.
+
 > [!TIP]
 > The free plan does not keep the SQLite database between restarts. For permanent data, switch to a paid instance,
 > attach a disk (for example at `/var/data`) and set `DATA_DIR=/var/data`.
@@ -221,6 +225,7 @@ All endpoints are under `/api` and exchange JSON. State-changing requests requir
 
 | Area | Endpoints |
 |---|---|
+| **Health** | `GET /health` (also `/api/health`): `200` with `{"status":"ok"}` while the app and database respond, `503` otherwise |
 | **Catalog** | `GET /books` (search, filters, sorting, pagination) · `GET /books/:id` · `GET /genres` · `GET /facets` · `GET /stats` |
 | **Auth** | `POST /auth/register` · `POST /auth/login` · `POST /auth/login/2fa` · `POST /auth/logout` · `GET /auth/me` |
 | **Security centre** | `GET /auth/security` · `DELETE /auth/sessions/:id` · `POST /auth/2fa/setup` · `POST /auth/2fa/enable` · `GET /auth/export` · `DELETE /auth/account` |

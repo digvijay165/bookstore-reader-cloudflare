@@ -41,6 +41,22 @@ app.use((req, res, next) => {
   next();
 });
 
+// Uptime monitors (e.g. UptimeRobot) and Render's health check poll this. It sits before the rate limiter and
+// session lookup so pings stay cheap, and fails with 503 when SQLite can't answer.
+const healthQuery = db.prepare('SELECT 1');
+app.get(['/health', '/api/health'], (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const uptimeSeconds = Math.round(process.uptime());
+  const checkedAt = new Date().toISOString();
+  try {
+    healthQuery.get();
+    res.json({ status: 'ok', database: 'ok', uptimeSeconds, checkedAt });
+  } catch (err) {
+    console.error('Health check failed:', err.message);
+    res.status(503).json({ status: 'error', database: 'unavailable', uptimeSeconds, checkedAt });
+  }
+});
+
 // Basic flood protection for the API
 const apiLimit = rateLimiter(600, 5 * 60 * 1000, 'You are sending too many requests. Please slow down and try again shortly.');
 app.use('/api', (req, res, next) => {
