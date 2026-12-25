@@ -12,8 +12,11 @@ const inFlight = new Map();
 // Remove the Project Gutenberg licence header/footer, keep only the book itself.
 function cleanText(raw) {
   let text = raw.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
-  const start = text.search(/\*\*\* ?START OF (THE|THIS) PROJECT GUTENBERG[^\n]*\n/i);
-  if (start !== -1) text = text.slice(text.indexOf('\n', start) + 1);
+  // A few files carry the header twice
+  for (let i = 0; i < 2; i++) {
+    const start = text.slice(0, 20000).search(/\*\*\* ?START OF (THE|THIS) PROJECT GUTENBERG[^\n]*\n/i);
+    if (start !== -1) text = text.slice(text.indexOf('\n', start) + 1);
+  }
   const end = text.search(/\*\*\* ?END OF (THE|THIS) PROJECT GUTENBERG/i);
   if (end !== -1) text = text.slice(0, end);
   // Older files carry a "small print" licence ending in "...*END*" near the top; drop everything up to it

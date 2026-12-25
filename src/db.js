@@ -181,7 +181,9 @@ CREATE TABLE IF NOT EXISTS pending_mfa (
 // Migration: databases created before format/level/subject existed
 const bookCols = db.prepare('PRAGMA table_info(books)').all().map((c) => c.name);
 for (const [col, def] of [['format', "TEXT NOT NULL DEFAULT 'Paperback'"], ['level', 'TEXT'], ['subject', 'TEXT'],
-  ['published_by', 'INTEGER REFERENCES users(id) ON DELETE SET NULL']]) {
+  ['published_by', 'INTEGER REFERENCES users(id) ON DELETE SET NULL'],
+  // Pages in the picture edition under public/pictures/<gutenberg_id>/; 0 means text only
+  ['pictures', 'INTEGER NOT NULL DEFAULT 0']]) {
   if (!bookCols.includes(col)) db.exec(`ALTER TABLE books ADD COLUMN ${col} ${def}`);
 }
 const userCols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
@@ -207,26 +209,26 @@ CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 
 // Bump this whenever books.json gains new titles; missing titles are added on next start
 // without touching users, orders or books an admin has edited.
-const CATALOG_VERSION = 3;
+const CATALOG_VERSION = 4;
 
 function seed() {
   if (platform.getCatalogVersion() < CATALOG_VERSION) {
     const books = platform.loadCatalog();
     const find = db.prepare('SELECT id FROM books WHERE title = ? AND author = ?');
     const insert = db.prepare(`INSERT INTO books
-      (title, author, genre, year, price, stock, gutenberg_id, description, language, format, level, subject, featured)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-    const tag = db.prepare('UPDATE books SET format = ?, level = ?, subject = ?, language = ? WHERE id = ?');
+      (title, author, genre, year, price, stock, gutenberg_id, description, language, format, level, subject, featured, pictures)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    const tag = db.prepare('UPDATE books SET format = ?, level = ?, subject = ?, language = ?, pictures = ? WHERE id = ?');
     let added = 0;
     transaction(() => {
       for (const b of books) {
         const row = find.get(b.title, b.author);
         if (row) {
-          tag.run(b.format || 'Paperback', b.level || null, b.subject || null, b.language || 'English', row.id);
+          tag.run(b.format || 'Paperback', b.level || null, b.subject || null, b.language || 'English', b.pictures || 0, row.id);
           continue;
         }
         insert.run(b.title, b.author, b.genre, b.year ?? null, b.price, b.stock, b.gutenberg_id ?? null, b.description,
-          b.language || 'English', b.format || 'Paperback', b.level || null, b.subject || null, b.featured || 0);
+          b.language || 'English', b.format || 'Paperback', b.level || null, b.subject || null, b.featured || 0, b.pictures || 0);
         added++;
       }
       platform.setCatalogVersion(CATALOG_VERSION);

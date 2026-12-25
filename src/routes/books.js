@@ -50,6 +50,7 @@ router.get('/books', (req, res) => {
   if (FORMAT_SQL[req.query.format]) where.push(FORMAT_SQL[req.query.format]);
   if (req.query.language) { where.push('b.language = ?'); params.push(String(req.query.language)); }
   if (req.query.free === '1') where.push(READABLE_SQL);
+  if (req.query.pictures === '1') where.push('b.pictures > 0');
   if (req.query.community === '1') where.push('b.published_by IS NOT NULL');
   if (req.query.featured === '1') where.push('b.featured = 1');
   if (req.query.min) { where.push('b.price >= ?'); params.push(Number(req.query.min) || 0); }

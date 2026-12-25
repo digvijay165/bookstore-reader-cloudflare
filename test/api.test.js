@@ -37,7 +37,7 @@ test('store', async (t) => {
     assert.match(page.data, /<title>/);
     assert.match(page.headers.get('content-security-policy'), /script-src 'self'/);
     assert.equal(ok(await user('GET', '/health')).database, 'ok');
-    assert.ok(ok(await user('GET', '/api/books?limit=5')).total >= 541);
+    assert.ok(ok(await user('GET', '/api/books?limit=5')).total >= 624);
     assert.ok(ok(await user('GET', '/api/books?q=PRIDE%20austen')).total >= 1);
     assert.equal(ok(await user('GET', `/api/books?q=${encodeURIComponent('क'.repeat(60))}`)).total, 0);
     assert.equal(ok(await user('GET', '/api/books?ids=1,2,3')).total, 3);
@@ -114,6 +114,20 @@ test('store', async (t) => {
     const classic = ok(await user('GET', '/api/books?q=Pride%20and%20Prejudice&free=1')).items[0];
     const text = ok(await user('GET', `/api/books/${classic.id}/text`));
     assert.ok(text.includes('universally acknowledged'), 'the book text is readable');
+    const pooh = ok(await user('GET', '/api/books?q=Winnie-the-Pooh&free=1')).items[0];
+    assert.doesNotMatch(ok(await user('GET', `/api/books/${pooh.id}/text`)).slice(0, 2000), /Project Gutenberg License/);
+  });
+
+  await t.test('picture books have all their pages', async () => {
+    const { items } = ok(await user('GET', '/api/books?pictures=1&limit=100'));
+    assert.ok(items.length >= 18);
+    for (const b of items) {
+      const pages = ok(await user('GET', `/pictures/${b.gutenberg_id}/book.json`));
+      assert.equal(pages.length, b.pictures, b.title);
+      const last = pages.flatMap((p) => p.img).at(-1)[0];
+      const img = await fetch(`${BASE}/pictures/${b.gutenberg_id}/${last}.webp`);
+      assert.equal(img.headers.get('content-type'), 'image/webp', b.title);
+    }
   });
 
   await t.test('wrong passwords lock the account, and accounts can be deleted', async () => {

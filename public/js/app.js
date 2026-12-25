@@ -47,7 +47,7 @@ const GENRE_ICONS = {
   'Engineering': ic('cog'), 'Medical': ic('stethoscope'), 'Science & Mathematics': ic('flask-conical'), 'Commerce & Management': ic('chart-column'),
   'Arts & Humanities': ic('amphora'), 'Research & PhD': ic('graduation-cap'), 'Competitive Exams': ic('pencil-line'),
   'Comics & Graphic Novels': ic('zap'), 'Manga': ic('swords'), 'Magazines': ic('newspaper'), 'Hindi Literature': ic('scroll-text'),
-  'Religion & Spirituality': ic('hand-heart'), 'Cooking & Lifestyle': ic('chef-hat'),
+  'Religion & Spirituality': ic('hand-heart'), 'Cooking & Lifestyle': ic('chef-hat'), 'Humour': ic('laugh'),
 };
 const genreIcon = (g) => GENRE_ICONS[g] || ic('library');
 
@@ -96,7 +96,7 @@ const GENRE_ART = {
   'Self-Help': ['leaf', 'hills', 'scallops'], 'Business & Finance': ['bars', 'blocks'], Biography: ['blocks', 'scallops', 'hills'], 'History & Science': ['orbit', 'arch'],
   Technology: ['graph', 'blocks'], Engineering: ['graph', 'blocks', 'orbit'], Medical: ['scallops', 'leaf'], 'Science & Mathematics': ['graph', 'orbit'],
   'Commerce & Management': ['bars'], 'Arts & Humanities': ['arch', 'petals'], 'Research & PhD': ['graph', 'scallops'], 'Competitive Exams': ['bars', 'blocks'],
-  'Religion & Spirituality': ['petals', 'arch'], 'Cooking & Lifestyle': ['leaf', 'scallops'],
+  'Religion & Spirituality': ['petals', 'arch'], 'Cooking & Lifestyle': ['leaf', 'scallops'], Humour: ['scallops', 'petals', 'blocks'],
 };
 
 function cover(b, extraClass = '') {
@@ -2404,10 +2404,15 @@ async function pageReaderZone(ctx) {
   setTitle('Reader Zone - read free classics');
   const q = ctx.params.get('q') || '';
   const genre = ctx.params.get('genre') || '';
-  const [genres, community, books] = await Promise.all([
+  const pictures = ctx.params.get('pictures') === '1';
+  const plain = !q && !genre && !pictures;
+  const listUrl = (page) => `/books?free=1&limit=48&sort=featured&page=${page}${q ? `&q=${encodeURIComponent(q)}` : ''}${genre ? `&genre=${encodeURIComponent(genre)}` : ''}${pictures ? '&pictures=1' : ''}`;
+  const [genres, community, books, comics, funny] = await Promise.all([
     api('/genres'),
     api('/books?community=1&sort=added&limit=12'),
-    api(`/books?free=1&limit=100&sort=featured${q ? `&q=${encodeURIComponent(q)}` : ''}${genre ? `&genre=${encodeURIComponent(genre)}` : ''}`),
+    api(listUrl(1)),
+    plain ? api('/books?pictures=1&sort=featured&limit=24') : { items: [] },
+    plain ? api('/books?free=1&genre=Humour&sort=featured&limit=24') : { items: [] },
   ]);
   let progress = [];
   if (state.user) progress = await api('/progress').catch(() => []);
@@ -2422,19 +2427,23 @@ async function pageReaderZone(ctx) {
   await ctx.render(`
     <section class="rz-hero"><div class="container">
       <h1 class="mt-1">Read timeless classics, free, right in your browser.</h1>
-      <p>${!q && !genre ? books.total + ' free' : 'Free'} books with a comfortable reader: adjustable text, day, sepia and night themes, chapters, bookmarks and synced progress.</p>
+      <p>${plain ? books.total + ' free' : 'Free'} books with a comfortable reader: adjustable text, day, sepia and night themes, chapters, bookmarks and synced progress.</p>
       <form class="rz-search" id="rzSearch"><input name="q" value="${esc(q)}" placeholder="Search free books by title or author..." aria-label="Search free books"><button class="btn btn-success">Search</button></form>
     </div></section>
 
     ${progress.length ? section('Continue reading', state.user ? 'Synced to your account.' : '<a href="#/login?next=/reader">Log in</a> to sync your progress across devices.', state.user ? '#/account?tab=library' : '', `<div class="continue-row">${progress.slice(0, 3).map(progressCard).join('')}</div>`) : ''}
 
+    ${comics.items.length ? section('Comics and picture books', 'Every page with its original drawings.', '#/reader?pictures=1', bookRow(comics.items)) : ''}
+    ${funny.items.length ? section('Read for a laugh', 'Comic novels, tall stories, riddles and very bad advice.', '#/reader?genre=Humour', bookRow(funny.items)) : ''}
+
     <section class="section"><div class="container">
-      <div class="section-head"><div><h2>${q ? `Results for “${esc(q)}”` : genre ? esc(genre) : 'The free library'}</h2><p>${books.total} book${books.total === 1 ? '' : 's'} free to read</p></div></div>
+      <div class="section-head"><div><h2>${q ? `Results for “${esc(q)}”` : genre ? esc(genre) : pictures ? 'Comics and picture books' : 'The free library'}</h2><p>${books.total} book${books.total === 1 ? '' : 's'} free to read</p></div></div>
       <div class="chips" style="margin-bottom:24px">
-        <a class="chip ${!genre ? 'active' : ''}" href="${rzHref({ genre: '' })}">All</a>
-        ${genres.filter((g) => g.free_count).map((g) => `<a class="chip ${genre === g.genre ? 'active' : ''}" href="${rzHref({ genre: g.genre })}">${genreIcon(g.genre)} ${esc(g.genre)} <span class="muted">${g.free_count}</span></a>`).join('')}
+        <a class="chip ${!genre && !pictures ? 'active' : ''}" href="${rzHref({ genre: '', pictures: '' })}">All</a>
+        <a class="chip ${pictures ? 'active' : ''}" href="${rzHref({ genre: '', pictures: '1' })}">${ic('palette')} With pictures</a>
+        ${genres.filter((g) => g.free_count).map((g) => `<a class="chip ${genre === g.genre ? 'active' : ''}" href="${rzHref({ genre: g.genre, pictures: '' })}">${genreIcon(g.genre)} ${esc(g.genre)} <span class="muted">${g.free_count}</span></a>`).join('')}
       </div>
-      ${books.items.length ? bookGrid(books.items) : emptyHTML(ic('search'), 'No free books found', 'Try another search.', `<a class="btn btn-success mt-2" href="#/reader">Show all free books</a>`)}
+      ${books.items.length ? `<div id="rzList">${bookGrid(books.items)}</div>${books.pages > 1 ? '<div class="center mt-3"><button class="btn btn-outline" id="rzMore">Show more books</button></div>' : ''}` : emptyHTML(ic('search'), 'No free books found', 'Try another search.', `<a class="btn btn-success mt-2" href="#/reader">Show all free books</a>`)}
     </div></section>
 
     ${community.items.length && !q && !genre ? section('From our community writers', 'Original books by our readers, reviewed by our editors.', '#/shop?community=1', bookRow(community.items)) : ''}
@@ -2451,6 +2460,24 @@ async function pageReaderZone(ctx) {
     </div></section>
   `);
   if (!ctx.alive()) return;
+  let shown = 1;
+  $('#rzMore')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    setBusy(btn, true);
+    try {
+      const next = await api(listUrl(shown + 1));
+      if (!ctx.alive()) return;
+      shown++;
+      const grid = $('#rzList').firstElementChild;
+      const first = grid.children.length;
+      const more = document.createElement('div');
+      more.innerHTML = bookGrid(next.items);
+      grid.append(...more.firstElementChild.children);
+      setBusy(btn, false);
+      grid.children[first]?.querySelector('a')?.focus({ preventScroll: true });
+      if (shown >= next.pages) btn.remove();
+    } catch (err) { setBusy(btn, false); toast(err.message, 'error'); }
+  });
   $('#rzSearch').onsubmit = (e) => { e.preventDefault(); location.hash = rzHref({ q: formData(e.target).q.trim() }); };
 }
 
@@ -2499,6 +2526,11 @@ function paginate(text, perPage = 2600) {
 const READER_DEFAULTS = { theme: 'light', size: 19, font: 'serif', width: 720, line: 1.8 };
 const FONTS = { serif: "'Merriweather', Georgia, serif", classic: "Georgia, 'Times New Roman', serif", sans: "'Mukta', system-ui, sans-serif" };
 
+// Picture books: one or two drawings with their words underneath
+function picturePages(book, pages) {
+  return pages.map((p, n) => `${p.img.map(([k, w, h], i) => `<img class="r-pic" src="/pictures/${book.gutenberg_id}/${k}.webp" width="${w}" height="${h}" alt="${n === 0 && i === 0 ? `Cover or first picture of ${esc(book.title)}` : `Picture ${k}`}">`).join('')}${p.text ? p.text.split('\n\n').map((t) => `<p class="verse">${esc(t)}</p>`).join('') : ''}`);
+}
+
 async function pageRead(ctx) {
   const id = Number(ctx.args[0]);
   const { book } = await api(`/books/${id}`);
@@ -2521,7 +2553,7 @@ async function pageRead(ctx) {
       <button class="r-btn" id="fsBtn" title="Full screen" aria-label="Full screen">${ic('maximize')}</button>
     </div>
     <div class="reader-progress-top"><span id="topProg"></span></div>
-    <div class="reader-loading" id="rLoading"><div><div class="spinner"></div><p class="mt-2">Opening <strong>${esc(book.title)}</strong>...</p>${book.gutenberg_id ? '<p class="small" style="color:var(--r-muted)">The first time a book is opened it is downloaded from Project Gutenberg. This can take a few seconds.</p>' : ''}</div></div>
+    <div class="reader-loading" id="rLoading"><div><div class="spinner"></div><p class="mt-2">Opening <strong>${esc(book.title)}</strong>...</p>${book.gutenberg_id && !book.pictures ? '<p class="small" style="color:var(--r-muted)">The first time a book is opened it is downloaded from Project Gutenberg. This can take a few seconds.</p>' : ''}</div></div>
     <div class="reader-body" id="rBody" hidden><article class="reader-page" id="rPage" tabindex="-1"></article></div>
     <div class="reader-foot" id="rFoot" hidden>
       <button class="r-btn" id="prevBtn" aria-label="Previous page">${ic('chevron-left')} <span class="r-label">Previous</span></button>
@@ -2543,8 +2575,11 @@ async function pageRead(ctx) {
   };
   applySettings();
 
+  // If the picture edition cannot be loaded, fall back to the plain text
+  const drawn = book.pictures ? await fetch(`/pictures/${book.gutenberg_id}/book.json`).then((r) => r.json()).catch(() => null) : null;
+  if (!ctx.alive()) return;
   let text = textCache.get(id);
-  if (!text) {
+  if (!text && !drawn) {
     const res = await fetch(`/api/books/${id}/text`);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -2557,7 +2592,8 @@ async function pageRead(ctx) {
     textCache.set(id, text);
   }
   if (!ctx.alive()) return;
-  const { pages, chapters } = paginate(text);
+  const { pages, chapters } = drawn ? { pages: picturePages(book, drawn), chapters: [] } : paginate(text);
+  if (drawn) $('#rPage').classList.add('drawn');
   const total = pages.length;
 
   // Restore position: ?page= param, then account progress, then this browser
@@ -2591,6 +2627,8 @@ async function pageRead(ctx) {
     page = Math.max(0, Math.min(total - 1, n));
     const sheet = $('#rPage');
     sheet.innerHTML = pages[page];
+    // Fetch the next drawings early so page turns do not flash
+    if (drawn && pages[page + 1]) drawn[page + 1].img.forEach(([k]) => { new Image().src = `/pictures/${book.gutenberg_id}/${k}.webp`; });
     // The new page arrives from the side you are heading towards
     turning?.cancel();
     if (page !== before && !Motion.off) turning = sheet.animate([{ opacity: 0, transform: `translateX(${page > before ? 36 : -36}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: Motion.OUT });
