@@ -1,124 +1,73 @@
 <div align="center">
 
-# 📚 Online Bookstore & Reader Platform
+# Online Bookstore & Reader Zone
 
-**Buy books, read classics for free, and publish your own stories, all in one place.**
+**Buy books, read 333 of them free, and publish your own.**
 
-A full-stack web platform combining an online bookstore, a free in-browser e-reader,
-community publishing with editorial review, and account security features such as two-step verification.
+[**Open the live site**](https://bookstore-reader.resumeiq.workers.dev) &nbsp;•&nbsp; [Read a comic](https://bookstore-reader.resumeiq.workers.dev/#/reader?pictures=1) &nbsp;•&nbsp; [Run it yourself](#run-it-yourself) &nbsp;•&nbsp; [Deploy to Cloudflare](#deploy-to-cloudflare)
 
-### [🌐 Live Demo: bookstore-reader.resumeiq.workers.dev](https://bookstore-reader.resumeiq.workers.dev)
-
-[![Live Demo](https://img.shields.io/badge/demo-live-1f8a5b?style=for-the-badge&logo=cloudflare&logoColor=white)](https://bookstore-reader.resumeiq.workers.dev)
-[![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
-[![Express](https://img.shields.io/badge/Express-4-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
-[![SQLite](https://img.shields.io/badge/SQLite-built--in-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://nodejs.org/api/sqlite.html)
-[![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
-
-[Screenshots](#-screenshots) · [Features](#-features) · [Tech Stack](#-tech-stack) · [Getting Started](#-getting-started) · [Deployment](#-deployment) · [Security](#-security) · [API](#-api-overview) · [Contact](#-contact)
+<img src="https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Workers">
+<img src="https://img.shields.io/badge/Node.js-22%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 22%2B">
+<img src="https://img.shields.io/badge/Express-4-000000?style=flat-square&logo=express&logoColor=white" alt="Express 4">
+<img src="https://img.shields.io/badge/SQLite-Durable_Object-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite Durable_Object">
+<img src="https://img.shields.io/badge/JavaScript-no_framework-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript no_framework">
 
 <br>
 
-<a href="https://bookstore-reader.resumeiq.workers.dev"><img src="docs/screenshots/home.png" alt="Online Bookstore & Reader Platform home page" width="900"></a>
+<a href="https://bookstore-reader.resumeiq.workers.dev">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dark-mode.webp">
+    <img src="docs/screenshots/home.webp" alt="Home page: a bookshelf where tapping a spine turns the book to show its cover" width="900">
+  </picture>
+</a>
 
 </div>
 
+<br>
+
+A full bookstore with a built-in e-reader. It has 628 titles in 31 categories, from novels and Indian literature to engineering textbooks, comics and exam guides. The front end is plain HTML, CSS and JavaScript, and the whole site runs on Cloudflare.
+
 > [!NOTE]
-> The live demo runs on Cloudflare. Accounts, orders and published books are kept between deployments.
-> Checkout is a demonstration: no real payment is taken.
+> Checkout is a demonstration. No real payment is taken and nothing is shipped.
 
----
-
-## 📖 About
-
-**Online Bookstore & Reader Platform** brings together everything a reader needs:
-
-- 🛒 **Shop** 628 titles across 31 categories, from bestselling fiction to engineering textbooks, comics, manga and magazines.
-- 📖 **Read** 333 public-domain books free, including 18 comics and picture books with their original drawings, in a comfortable, customisable online reader.
-- ✍️ **Publish** your own writing. Editors review each submission before it goes live in the Reader Zone.
-- 🎓 **Study** with textbooks organised by level (UG, PG, PhD) and exam (UPSC, JEE, NEET, CAT, SSC).
-
-It is built without frontend frameworks or a database server: plain HTML, CSS and JavaScript on the client,
-and Node.js with Express and Node's built-in SQLite on the server, so it is lightweight and easy to run anywhere.
-
----
-
-## 📸 Screenshots
+## A look around
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/shop.png" alt="Shop with filters"><p align="center"><b>Shop</b>: filters by type, level, genre and branch</p></td>
-    <td width="50%"><img src="docs/screenshots/book.png" alt="Book details page"><p align="center"><b>Book page</b>: details, reviews and free reading</p></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/comic.webp" alt="Comics and picture books"><br><b>Comics and picture books</b><br>18 classics shown page by page with their original drawings.</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/reader.webp" alt="A comfortable reader"><br><b>A comfortable reader</b><br>Four themes, three fonts, chapters, bookmarks and saved progress.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/reader.png" alt="Reader Zone e-reader"><p align="center"><b>Reader Zone</b>: chapters, themes and bookmarks</p></td>
-    <td><img src="docs/screenshots/academic.png" alt="Academic and exams hub"><p align="center"><b>Academic &amp; Exams</b>: UG, PG, PhD and competitive exams</p></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/library.webp" alt="Reader Zone"><br><b>Reader Zone</b><br>333 free books, sorted into shelves for comics, humour, mysteries and more.</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/book.webp" alt="Book pages"><br><b>Book pages</b><br>Buy a copy, or start reading straight away if it is free.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/comics.png" alt="Comics and manga"><p align="center"><b>Comics &amp; Manga</b>: graphic novels and manga</p></td>
-    <td><img src="docs/screenshots/publish.png" alt="Write and publish"><p align="center"><b>Write &amp; Publish</b>: community books with editor review</p></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/security.png" alt="Security and privacy page"><p align="center"><b>Security &amp; Privacy</b>: how accounts are protected</p></td>
-    <td><img src="docs/screenshots/dark-mode.png" alt="Dark mode"><p align="center"><b>Dark mode</b>: follows your system theme</p></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/shop.webp" alt="Shop"><br><b>Shop</b><br>Filter by type, genre, study level, language, price and stock.</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/publish.webp" alt="Write and publish"><br><b>Write and publish</b><br>Members submit their own books, and an editor reviews each one.</td>
   </tr>
 </table>
 
-<p align="center">
-  <img src="docs/screenshots/mobile.png" alt="Mobile view" width="300"><br>
-  <b>Mobile</b>: responsive layout with a bottom tab bar
-</p>
+<div align="center">
+<br>
+<img src="docs/screenshots/phone-home.webp" alt="Home page on a phone" width="240">&nbsp;&nbsp;&nbsp;
+<img src="docs/screenshots/phone-library.webp" alt="Comics on a phone" width="240">&nbsp;&nbsp;&nbsp;
+<img src="docs/screenshots/phone-comic.webp" alt="Reading a comic on a phone" width="240">
+<br><br>
+</div>
 
----
+## What it does
 
-## ✨ Features
-
-### 🛒 Bookstore
 | | |
 |---|---|
-| **Large catalog** | 628 titles in 31 categories: classics, fiction, mystery, sci-fi, fantasy, Indian and Hindi literature, self-help, business, biography, and more |
-| **Academic & exams hub** | Engineering (CS, Mechanical, Electrical, Electronics, Civil, Chemical), Medical, Science & Maths, Commerce & MBA, Humanities, PhD research methods, and competitive exam guides |
-| **Comics, manga & magazines** | Graphic novels, Indian comics, popular manga volumes, and news, business, science and exam-prep magazines |
-| **Smart browsing** | Live search suggestions, filters by type, academic level, genre, subject/branch, language, price and stock, plus sorting and pagination |
-| **Cart & checkout** | Guest cart that merges on login, free delivery over ₹499, coupon codes, Cash on Delivery / UPI / Card (payments simulated) |
-| **Orders** | Order history with a delivery tracker and self-service cancellation |
-| **Reviews & wishlist** | Star ratings and written reviews, wishlist, recently viewed books, share buttons |
+| **Store** | Live search, filters, cart, coupons, checkout, order tracking, reviews and wishlist |
+| **Reader** | Free public-domain books from [Project Gutenberg](https://www.gutenberg.org), with bookmarks, notes and progress synced to your account |
+| **Study** | Textbooks for UG, PG and PhD, plus UPSC, JEE, NEET, CAT and SSC guides |
+| **Publishing** | Write or upload a book, save drafts, and get feedback from an editor before it goes live |
+| **Admin** | Sales dashboard, stock, orders, customers, review queue and an audit log |
+| **Accounts** | Two-step sign-in, device list, sign-in history, data export and account deletion |
+| **Design** | Dark mode, phone layout, keyboard support, and motion that respects reduced-motion settings |
 
-### 📖 Reader Zone
-- 333 public-domain books (Pride and Prejudice, Sherlock Holmes, Kim, Heidi, Frankenstein, Gitanjali, Shakespeare and more), streamed from Project Gutenberg and cached on the server
-- Automatic chapter detection with a table of contents, page slider, keyboard navigation and swipe gestures on phones
-- **Day, sepia, dark and night** themes with adjustable font, text size, line spacing and page width
-- Bookmarks with notes, and reading progress synced to your account (or saved in the browser for guests)
-
-### ✍️ Write & Publish
-- Members write or paste their book, or upload a `.txt` file, with live word count, reading-time estimate, preview and an auto-saved draft
-- Admins review submissions in a dedicated queue: read the manuscript, then **approve and publish** or **send it back** with feedback
-- Published community books get their own page and a "From our community writers" shelf, free to read
-
-### 🛠️ Admin Panel
-- Dashboard with revenue, orders, customers, top sellers and low-stock alerts
-- Manage books (add, edit, delete), orders (status updates), customers (roles, sign-out) and contact messages
-- Book submission review queue and a **Security** tab with failed sign-ins, locked accounts and an audit log
-
-### 🎨 User Experience
-- Fully responsive layout with a bottom tab bar on phones
-- Dark mode that follows your system setting, accessible markup and keyboard shortcuts (press <kbd>/</kbd> to search)
-- Generated book covers with distinct styles for books, comics and magazines
-
----
-
-## 🧰 Tech Stack
-
-| Layer | Technology |
-|---|---|
-| **Frontend** | HTML5, CSS3 (custom properties, grid, container queries), vanilla JavaScript single-page app with hash routing |
-| **Backend** | Node.js 22+, Express 4, REST API |
-| **Database** | SQLite: in a Cloudflare Durable Object when deployed, or Node's built-in `node:sqlite` locally |
-| **Security** | scrypt password hashing, TOTP two-step verification (RFC 6238), QR codes with [`qrcode`](https://www.npmjs.com/package/qrcode) |
-| **Content** | Public-domain texts from [Project Gutenberg](https://www.gutenberg.org) |
-| **Hosting** | [Cloudflare Workers](https://workers.cloudflare.com) (`wrangler.jsonc`) |
-
-### Architecture
+## How it works
 
 ```mermaid
 flowchart LR
@@ -129,36 +78,25 @@ flowchart LR
     S -- first open only --> G[Project Gutenberg]
 ```
 
----
+The API is an Express app. On Cloudflare it runs inside a Durable Object, next to its own SQLite database. On your computer the same code runs on Node with a SQLite file.
 
-## 🚀 Getting Started
+## Run it yourself
 
-### Prerequisites
-- [Node.js](https://nodejs.org) **22.13 or newer** (tested on Node 24)
-
-### Installation
+You need [Node.js](https://nodejs.org) 22.13 or newer.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/digvijay165/bookstore-reader-cloudflare.git
 cd bookstore-reader-cloudflare
-
-# 2. Install dependencies
 npm install
-
-# 3. Create your private settings file and set an admin email and password
-cp .env.example .env
-
-# 4. Start the server
+cp .env.example .env    # then set your admin email and password
 npm start
 ```
 
-Open **http://127.0.0.1:3000**. On Windows you can also double-click `start.bat`.
+Open **http://127.0.0.1:3000**. The database, catalogue and admin account are created on first start.
 
-On first start the database is created automatically, the catalog is loaded, and the admin account is created
-from your `.env` settings. Sign in and open **Admin Panel** from the menu.
-
-### Configuration
+<details>
+<summary><b>Settings</b></summary>
+<br>
 
 All settings are environment variables (or lines in `.env`):
 
@@ -172,7 +110,11 @@ All settings are environment variables (or lines in `.env`):
 
 Store settings such as coupons, shipping and security limits live in [`src/config.js`](src/config.js).
 
-### Coupon codes
+</details>
+
+<details>
+<summary><b>Coupon codes</b></summary>
+<br>
 
 | Code | Offer |
 |---|---|
@@ -181,11 +123,23 @@ Store settings such as coupons, shipping and security limits live in [`src/confi
 | `READ50` | ₹50 off orders over ₹499 |
 | `FREESHIP` | Free delivery on any order |
 
----
+</details>
 
-## ☁️ Deployment
+<details>
+<summary><b>Run the tests</b></summary>
+<br>
 
-The site runs on [Cloudflare Workers](https://workers.cloudflare.com), set up in [`wrangler.jsonc`](wrangler.jsonc):
+The end-to-end tests cover accounts, two-step sign-in, orders, publishing, admin and the reader. Start the site with a throwaway database, then:
+
+```bash
+BASE_URL=http://localhost:3000 ADMIN_EMAIL=... ADMIN_PASSWORD=... npm test
+```
+
+</details>
+
+## Deploy to Cloudflare
+
+This site runs on [Cloudflare Workers](https://workers.cloudflare.com), set up in [`wrangler.jsonc`](wrangler.jsonc):
 
 | Cloudflare service | Used for |
 |---|---|
@@ -209,9 +163,11 @@ Uptime monitors can poll `https://bookstore-reader.resumeiq.workers.dev/health`,
 The project also still runs on any Node host. A [Render Blueprint](render.yaml) is included; Render's free plan
 resets the database on every restart.
 
----
+## More details
 
-## 🔐 Security
+<details>
+<summary><b>Security</b></summary>
+<br>
 
 Security was designed in from the start:
 
@@ -226,9 +182,11 @@ Security was designed in from the start:
 
 Found a vulnerability? Please email **digvijaysingh5360@gmail.com** rather than opening a public issue.
 
----
+</details>
 
-## 🔌 API Overview
+<details>
+<summary><b>API reference</b></summary>
+<br>
 
 All endpoints are under `/api` and exchange JSON. State-changing requests require the `X-Requested-With: fetch` header.
 
@@ -243,9 +201,11 @@ All endpoints are under `/api` and exchange JSON. State-changing requests requir
 | **Publishing** | `POST /submissions` · `GET /submissions/mine` · `PUT /submissions/:id` |
 | **Admin** | `/admin/stats` · `/admin/books` · `/admin/orders` · `/admin/users` · `/admin/submissions` · `/admin/security` |
 
----
+</details>
 
-## 📁 Project Structure
+<details>
+<summary><b>Project structure</b></summary>
+<br>
 
 ```
 bookstore-reader-cloudflare/
@@ -268,38 +228,14 @@ bookstore-reader-cloudflare/
 └── public/
     ├── index.html         # Single-page app shell
     ├── css/style.css      # Styles, dark mode and responsive layout
-    └── js/                # app.js (frontend app) · theme.js
+    ├── js/                # app.js (the app) · motion.js · icons.js · theme.js
+    └── pictures/          # Pages of the comics and picture books
 ```
 
----
+</details>
 
-## 🗺️ Roadmap
+## Credits
 
-- [ ] Real payment gateway integration (e.g. Razorpay)
-- [ ] Email notifications for orders and publishing decisions
-- [ ] Password reset by email
-- [ ] Cover image uploads for community books
-- [ ] PostgreSQL option for larger deployments
+Free books come from [Project Gutenberg](https://www.gutenberg.org). Icons are from [Lucide](https://lucide.dev), and fonts are from [Google Fonts](https://fonts.google.com).
 
----
-
-## 🙏 Acknowledgements
-
-- Free classics courtesy of [Project Gutenberg](https://www.gutenberg.org), the oldest digital library of public-domain books
-- Badges by [Shields.io](https://shields.io) · Fonts by [Google Fonts](https://fonts.google.com)
-
----
-
-## 📬 Contact
-
-**Digvijay Singh**
-
-- GitHub: [@digvijay165](https://github.com/digvijay165)
-- Email: [digvijaysingh5360@gmail.com](mailto:digvijaysingh5360@gmail.com)
-- Live project: [bookstore-reader.resumeiq.workers.dev](https://bookstore-reader.resumeiq.workers.dev)
-
-<div align="center">
-
-⭐ **If you like this project, consider giving it a star!** ⭐
-
-</div>
+Made by **Digvijay Singh**: [GitHub](https://github.com/digvijay165), [email](mailto:digvijaysingh5360@gmail.com)
