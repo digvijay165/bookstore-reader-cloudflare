@@ -40,22 +40,22 @@ const FREE_SHIP = 499;
 const SHIP_FEE = 49;
 
 const GENRE_ICONS = {
-  'Classics': '\u{1F3DB}️', 'Fiction': '\u{1F4D6}', 'Mystery & Thriller': '\u{1F50D}', 'Science Fiction': '\u{1F680}',
-  'Fantasy': '\u{1F409}', 'Adventure': '\u{1F9ED}', 'Horror': '\u{1F47B}', 'Romance': '\u{1F495}', 'Children': '\u{1F9F8}',
-  'Philosophy': '\u{1F989}', 'Poetry & Drama': '\u{1F3AD}', 'Indian Literature': '\u{1FAB7}', 'Self-Help': '\u{1F331}',
-  'Business & Finance': '\u{1F4BC}', 'Biography': '\u{1F464}', 'History & Science': '\u{1F52D}', 'Technology': '\u{1F4BB}',
-  'Engineering': '⚙️', 'Medical': '\u{1FA7A}', 'Science & Mathematics': '\u{1F9EA}', 'Commerce & Management': '\u{1F4CA}',
-  'Arts & Humanities': '\u{1F3FA}', 'Research & PhD': '\u{1F393}', 'Competitive Exams': '\u{1F4DD}',
-  'Comics & Graphic Novels': '\u{1F4A5}', 'Manga': '\u{1F38C}', 'Magazines': '\u{1F4F0}', 'Hindi Literature': '\u{1F4DC}',
-  'Religion & Spirituality': '\u{1F64F}', 'Cooking & Lifestyle': '\u{1F373}',
+  'Classics': ic('landmark'), 'Fiction': ic('book-open'), 'Mystery & Thriller': ic('search'), 'Science Fiction': ic('rocket'),
+  'Fantasy': ic('flame'), 'Adventure': ic('compass'), 'Horror': ic('ghost'), 'Romance': ic('heart'), 'Children': ic('blocks'),
+  'Philosophy': ic('feather'), 'Poetry & Drama': ic('drama'), 'Indian Literature': ic('flower-2'), 'Self-Help': ic('sprout'),
+  'Business & Finance': ic('briefcase'), 'Biography': ic('user'), 'History & Science': ic('telescope'), 'Technology': ic('laptop'),
+  'Engineering': ic('cog'), 'Medical': ic('stethoscope'), 'Science & Mathematics': ic('flask-conical'), 'Commerce & Management': ic('chart-column'),
+  'Arts & Humanities': ic('amphora'), 'Research & PhD': ic('graduation-cap'), 'Competitive Exams': ic('pencil-line'),
+  'Comics & Graphic Novels': ic('zap'), 'Manga': ic('swords'), 'Magazines': ic('newspaper'), 'Hindi Literature': ic('scroll-text'),
+  'Religion & Spirituality': ic('hand-heart'), 'Cooking & Lifestyle': ic('chef-hat'),
 };
-const genreIcon = (g) => GENRE_ICONS[g] || '\u{1F4DA}';
+const genreIcon = (g) => GENRE_ICONS[g] || ic('library');
 
 const LEVELS = {
-  UG: { label: 'Undergraduate (UG)', short: 'UG', icon: '\u{1F393}', text: 'B.Tech, MBBS, B.Sc, B.Com, BA and more' },
-  PG: { label: 'Postgraduate (PG)', short: 'PG', icon: '\u{1F4D8}', text: 'M.Tech, MBA, M.Sc, MD and advanced study' },
-  PhD: { label: 'PhD & Research', short: 'PhD', icon: '\u{1F52C}', text: 'Research methods, thesis writing, statistics' },
-  Competitive: { label: 'Competitive Exams', short: 'EXAM', icon: '\u{1F4DD}', text: 'UPSC, JEE, NEET, CAT, SSC, banking' },
+  UG: { label: 'Undergraduate (UG)', card: 'UG', icon: ic('graduation-cap'), text: 'B.Tech, MBBS, B.Sc, B.Com, BA and more' },
+  PG: { label: 'Postgraduate (PG)', card: 'PG', icon: ic('book-marked'), text: 'M.Tech, MBA, M.Sc, MD and advanced study' },
+  PhD: { label: 'PhD & Research', card: 'PhD', icon: ic('microscope'), text: 'Research methods, thesis writing, statistics' },
+  Competitive: { label: 'Competitive Exams', card: 'Exam', icon: ic('pencil-line'), text: 'UPSC, JEE, NEET, CAT, SSC, banking' },
 };
 const FORMATS = { book: 'Books', comic: 'Comics & Manga', magazine: 'Magazines' };
 const isMagazine = (b) => b.format === 'Magazine';
@@ -63,40 +63,68 @@ const isComic = (b) => b.format === 'Comic' || b.format === 'Manga';
 const isEbook = (b) => b.format === 'eBook';
 const isReadable = (b) => !!(b.gutenberg_id || b.has_text);
 
+// [ground, mid tone, accent]. Text is set in the accent on the ground, so those two always contrast strongly.
 const PALETTES = [
-  ['#1f3a5f', '#2e5583', '#f4d58d'], ['#7a1f2b', '#a8323e', '#f6e3c5'], ['#0f5132', '#1f8a5b', '#eef7d9'],
-  ['#3d2c5e', '#5b4391', '#f3d9fa'], ['#5c3d1e', '#8a5a2b', '#fbe7c6'], ['#14454f', '#1f6f7c', '#d9f3f0'],
-  ['#262626', '#474747', '#f4b942'], ['#8a3b12', '#c2581c', '#fff1dc'], ['#283618', '#606c38', '#fefae0'],
-  ['#2b1b7a', '#4361ee', '#e0e7ff'], ['#6d214f', '#b33771', '#ffe4f0'], ['#1b4332', '#2d6a4f', '#d8f3dc'],
-  ['#03045e', '#0077b6', '#caf0f8'], ['#582f0e', '#7f4f24', '#ede0d4'], ['#432818', '#99582a', '#ffe6a7'],
-  ['#22223b', '#4a4e69', '#f2e9e4'],
+  ['#1f3a5f', '#2f6690', '#f4d58d'], ['#8c1c2f', '#c8374f', '#fbe3c0'], ['#0f5132', '#1f8a5b', '#f3f7c9'],
+  ['#3d2c5e', '#6a4fa3', '#f8d3f0'], ['#f6ead0', '#c8194f', '#2a1230'], ['#0e4a56', '#1f7f8c', '#ffd9b8'],
+  ['#1e1d2b', '#4b4763', '#ffb81c'], ['#a63d14', '#d2601a', '#fff1dc'], ['#dfeee6', '#0b6b50', '#0a2f26'],
+  ['#2b1b7a', '#4361ee', '#ffd166'], ['#7b1e55', '#c13b86', '#ffe4c7'], ['#ffc53d', '#b3541e', '#2b1709'],
+  ['#0a2463', '#1573b8', '#c9f2ff'], ['#e4e3fb', '#4a43c4', '#1d1957'], ['#4a2511', '#a65a2a', '#ffe0a3'],
+  ['#22223b', '#5a5f8a', '#ffb3a7'],
 ];
 const palette = (b) => PALETTES[hashStr(b.title + b.author) % PALETTES.length];
+
+// Cover art: flat cut-paper scenes in the cover's own three colours, chosen by genre so a shelf reads at a glance.
+// Each scene fills a 200 x 170 panel. d = ground, m = mid tone, a = accent.
+const ART = {
+  hills: (d, m, a) => `<circle cx="138" cy="58" r="30" fill="${a}"/><path d="M0 118Q46 66 96 108T200 90V170H0Z" fill="${d}" opacity=".55"/><path d="M0 146Q60 104 118 138T200 128V170H0Z" fill="${d}"/>`,
+  arch: (d, m, a) => `<path d="M34 170V92Q34 40 100 16Q166 40 166 92V170Z" fill="${d}"/><path d="M56 170V98Q56 60 100 42Q144 60 144 98V170Z" fill="${a}"/><path d="M78 170V108Q78 84 100 72Q122 84 122 108V170Z" fill="${d}"/>`,
+  petals: (d, m, a) => [0, 1, 2, 3].map((x) => [0, 1, 2].map((y) => { const X = 25 + x * 50; const Y = 28 + y * 56; const c = (x + y) % 2 ? a : d; return `<g fill="${c}"><ellipse cx="${X}" cy="${Y - 11}" rx="7" ry="11"/><ellipse cx="${X}" cy="${Y + 11}" rx="7" ry="11"/><ellipse cx="${X - 11}" cy="${Y}" rx="11" ry="7"/><ellipse cx="${X + 11}" cy="${Y}" rx="11" ry="7"/></g><circle cx="${X}" cy="${Y}" r="3.5" fill="${m}"/>`; }).join('')).join(''),
+  orbit: (d, m, a) => `<g fill="none" stroke="${d}" stroke-width="3"><circle cx="100" cy="86" r="44"/><circle cx="100" cy="86" r="68"/><circle cx="100" cy="86" r="94"/></g><circle cx="100" cy="86" r="24" fill="${a}"/><circle cx="138" cy="64" r="8" fill="${d}"/><circle cx="40" cy="119" r="11" fill="${a}"/><circle cx="176" cy="142" r="5" fill="${a}"/>`,
+  waves: (d, m, a) => `<circle cx="62" cy="50" r="25" fill="${a}"/>${[92, 114, 136, 158].map((y, i) => `<path d="M${i % 2 ? -25 : 0} ${y}q25 -20 50 0t50 0t50 0t50 0t50 0V190H-25Z" fill="${i % 2 ? m : d}" stroke="${a}" stroke-width="2"/>`).join('')}`,
+  keyhole: (d, m, a) => `<circle cx="100" cy="85" r="70" fill="${d}"/><circle cx="100" cy="66" r="25" fill="${a}"/><path d="M90 78L76 132H124L110 78Z" fill="${a}"/>`,
+  blocks: (d, m, a, h) => [0, 1, 2, 3].map((x) => [0, 1, 2].map((y) => { const k = (h >> (x * 3 + y)) & 3; const X = x * 50; const Y = y * 57; const c = (x + y + (h & 1)) % 2 ? a : d; return [`<path d="M${X} ${Y}h50a50 57 0 0 1-50 57Z" fill="${c}"/>`, `<path d="M${X + 50} ${Y + 57}h-50a50 57 0 0 1 50-57Z" fill="${c}"/>`, `<circle cx="${X + 25}" cy="${Y + 28}" r="17" fill="${c}"/>`, `<path d="M${X} ${Y + 57}L${X + 50} ${Y}V${Y + 57}Z" fill="${c}"/>`][k]; }).join('')).join(''),
+  scallops: (d, m, a) => [4, 3, 2, 1, 0].map((r) => [-1, 0, 1, 2, 3].map((x) => { const X = 25 + x * 50 + (r % 2 ? 25 : 0); const Y = r * 36 + 34; return `<circle cx="${X}" cy="${Y}" r="25" fill="${r % 2 ? d : m}"/><circle cx="${X}" cy="${Y}" r="16" fill="${a}"/><circle cx="${X}" cy="${Y}" r="8" fill="${d}"/>`; }).join('')).join(''),
+  leaf: (d, m, a) => `<path d="M100 172V22" stroke="${a}" stroke-width="4"/>${[40, 78, 116].map((y, i) => `<path d="M100 ${y + 34}Q48 ${y + 32} 42 ${y - 12}Q92 ${y - 12} 100 ${y + 34}Z" fill="${i % 2 ? a : d}"/><path d="M100 ${y + 34}Q152 ${y + 32} 158 ${y - 12}Q108 ${y - 12} 100 ${y + 34}Z" fill="${i % 2 ? d : a}"/>`).join('')}`,
+  graph: (d, m, a) => `<g stroke="${d}" stroke-width="1.5" opacity=".7">${[25, 50, 75, 100, 125, 150, 175].map((n) => `<path d="M${n} 0V170M0 ${n - 5}H200"/>`).join('')}</g><path d="M0 138C48 138 52 32 100 32S152 138 200 138V170H0Z" fill="${d}"/><path d="M0 138C48 138 52 32 100 32S152 138 200 138" fill="none" stroke="${a}" stroke-width="6"/><circle cx="100" cy="32" r="9" fill="${a}"/>`,
+  bars: (d, m, a, h) => [0, 1, 2, 3, 4].map((i) => { const H = 34 + i * 23 + ((h >> i) & 1) * 14; return `<rect x="${14 + i * 36}" y="${170 - H}" width="28" height="${H}" fill="${i % 2 ? a : d}"/>`; }).join(''),
+};
+const GENRE_ART = {
+  Classics: ['arch', 'petals', 'waves'], Fiction: ['hills', 'blocks', 'leaf', 'waves'], 'Mystery & Thriller': ['keyhole', 'waves'], 'Science Fiction': ['orbit', 'graph', 'blocks'],
+  Fantasy: ['hills', 'arch', 'leaf'], Adventure: ['waves', 'hills'], Horror: ['keyhole', 'waves'], Romance: ['petals', 'leaf'], Children: ['scallops', 'blocks'],
+  Philosophy: ['scallops', 'arch', 'orbit'], 'Poetry & Drama': ['petals', 'waves', 'leaf'], 'Indian Literature': ['arch', 'petals', 'hills'], 'Hindi Literature': ['petals', 'arch'],
+  'Self-Help': ['leaf', 'hills', 'scallops'], 'Business & Finance': ['bars', 'blocks'], Biography: ['blocks', 'scallops', 'hills'], 'History & Science': ['orbit', 'arch'],
+  Technology: ['graph', 'blocks'], Engineering: ['graph', 'blocks', 'orbit'], Medical: ['scallops', 'leaf'], 'Science & Mathematics': ['graph', 'orbit'],
+  'Commerce & Management': ['bars'], 'Arts & Humanities': ['arch', 'petals'], 'Research & PhD': ['graph', 'scallops'], 'Competitive Exams': ['bars', 'blocks'],
+  'Religion & Spirituality': ['petals', 'arch'], 'Cooking & Lifestyle': ['leaf', 'scallops'],
+};
 
 function cover(b, extraClass = '') {
   const [c1, c2, fg] = palette(b);
   if (isMagazine(b)) {
-    return `<div class="cover cover-mag ${extraClass}" style="background:linear-gradient(170deg,${c2},${c1});color:#fff" role="img" aria-label="Cover of ${esc(b.title)} magazine">
+    return `<div class="cover cover-mag ${extraClass}" style="background:${c2};color:#fff" role="img" aria-label="Cover of ${esc(b.title)} magazine">
       <div class="m-title">${esc(b.title)}</div>
-      <div class="m-strip" style="background:${fg};color:${c1}">LATEST ISSUE</div>
+      <div class="m-strip" style="background:${fg};color:${c1}">Latest issue</div>
       <div class="m-lines"><span></span><span></span><span></span></div>
       <div class="c-author">${esc(b.subject || b.author)}</div>
     </div>`;
   }
   if (isComic(b)) {
     return `<div class="cover cover-comic ${extraClass}" style="background-color:${c2};color:#fff" role="img" aria-label="Cover of ${esc(b.title)}">
-      <div class="k-tag" style="background:${fg};color:${c1}">${b.format === 'Manga' ? 'MANGA' : 'COMIC'}</div>
+      <div class="k-tag" style="background:${fg};color:${c1}">${b.format === 'Manga' ? 'Manga' : 'Comic'}</div>
       <div class="k-burst" style="background:${fg}"></div>
       <div><div class="c-title">${esc(b.title)}</div><div class="c-author">${esc(b.author)}</div></div>
     </div>`;
   }
-  return `<div class="cover ${extraClass}" style="background:linear-gradient(160deg,${c1},${c2});color:${fg}" role="img" aria-label="Cover of ${esc(b.title)}">
-    <div class="c-genre">${esc(b.subject && b.level ? b.subject : b.genre || '')}</div>
-    <div><div class="c-title">${esc(b.title)}</div><div class="c-rule"></div><div class="c-author">${esc(b.author)}</div></div>
-    <span class="c-orn"></span><span class="c-orn2"></span>
+  const h = hashStr(b.title);
+  const scenes = GENRE_ART[b.genre] || ['blocks'];
+  const art = ART[scenes[h % scenes.length]](c1, c2, fg, h >>> 4);
+  return `<div class="cover ${(h >>> 3) % 3 === 0 ? 'art-low' : ''} ${extraClass}" style="background:${c1};color:${fg}" role="img" aria-label="Cover of ${esc(b.title)}">
+    <svg class="c-art" viewBox="0 0 200 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="170" fill="${c2}"/>${art}</svg>
+    <div class="c-text"><div class="c-title">${esc(b.title)}</div><div class="c-author">${esc(b.author)}</div></div>
   </div>`;
 }
-const miniCover = (b) => { const [c1, c2] = palette(b); return `<span class="mini-cover" style="background:linear-gradient(160deg,${c1},${c2})"></span>`; };
+const miniCover = (b) => { const [c1, c2] = palette(b); return `<span class="mini-cover" style="background:linear-gradient(${c2} 57%,${c1} 57%)"></span>`; };
 
 function stars(rating, count) {
   if (!rating) return '<span class="stars"><span class="off">★★★★★</span><small>No reviews yet</small></span>';
@@ -105,7 +133,9 @@ function stars(rating, count) {
 }
 
 const ICON_HEART = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5C19 15.6 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
-const loadingHTML = (msg = 'Loading...') => `<div class="loading"><div class="spinner"></div><p class="mt-2">${esc(msg)}</p></div>`;
+const loadingHTML = (msg = 'Loading...') => `<div class="page container" role="status"><span class="sr-only">${esc(msg)}</span>
+  <div class="skeleton" style="width:min(420px,70%);height:46px;margin-bottom:36px"></div>
+  <div class="book-grid">${'<div><div class="skeleton" style="aspect-ratio:2/3"></div><div class="skeleton" style="height:18px;margin-top:14px"></div><div class="skeleton" style="height:14px;margin-top:8px;width:60%"></div></div>'.repeat(6)}</div></div>`;
 const emptyHTML = (icon, title, text, action = '') => `<div class="empty"><div class="empty-icon">${icon}</div><h3>${esc(title)}</h3><p class="muted">${esc(text)}</p>${action}</div>`;
 
 function toast(message, type = '', link) {
@@ -113,8 +143,9 @@ function toast(message, type = '', link) {
   el.className = `toast ${type}`;
   el.innerHTML = `<span>${esc(message)}</span>${link ? `<a href="${link.href}">${esc(link.text)}</a>` : ''}`;
   $('#toasts').appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 3200);
-  setTimeout(() => el.remove(), 3600);
+  setTimeout(() => {
+    Motion.play(el, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(8px)' }], { duration: 160, easing: Motion.IN }).then(() => el.remove());
+  }, 4000);
 }
 
 function navigate(path) {
@@ -300,10 +331,17 @@ async function addToCart(bookId, qty = 1, btn) {
   if (btn) btn.disabled = true;
   try {
     await cart.add(bookId, qty);
+    const source = btn && btn.closest('.book-card, .book-detail, .hero');
+    Motion.toCart(source && $('.sb.on .cover, .cover-link > .cover, .cover-col .cover', source));
+    if (btn) {
+      const label = btn.innerHTML;
+      btn.innerHTML = `${ic('check')} Added`;
+      btn.classList.add('is-done');
+      setTimeout(() => { btn.innerHTML = label; btn.classList.remove('is-done'); btn.disabled = false; }, 1400);
+    }
     toast('Added to your cart.', 'success', { href: '#/cart', text: 'View cart' });
   } catch (e) {
     toast(e.message, 'error');
-  } finally {
     if (btn) btn.disabled = false;
   }
 }
@@ -324,6 +362,7 @@ async function toggleWish(bookId) {
       toast('Saved to your wishlist.', 'success', { href: '#/wishlist', text: 'View' });
     }
     updateBadges();
+    $$(`[data-wish="${bookId}"] svg`).forEach((el) => Motion.play(el, [{ transform: 'scale(.6)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 320 }));
   } catch (e) { toast(e.message, 'error'); }
 }
 
@@ -334,19 +373,17 @@ function bookCard(b) {
   const ebook = isEbook(b);
   const out = !ebook && b.stock < 1;
   const free = isReadable(b);
-  const badges = [
-    b.published_by ? '<span class="badge badge-community">COMMUNITY</span>' : '',
-    b.level && LEVELS[b.level] ? `<span class="badge badge-level">${LEVELS[b.level].short}</span>` : '',
-    free ? '<span class="badge badge-free">FREE TO READ</span>' : '',
-    b.sold >= 3 ? '<span class="badge badge-hot">BESTSELLER</span>' : '',
-    out ? '<span class="badge badge-out">OUT OF STOCK</span>' : '',
-  ].join('');
+  // One tag at most, so the cover stays visible. "Read free" on the card already says a book is free.
+  const badges = out ? '<span class="badge badge-out">Out of stock</span>'
+    : b.published_by ? '<span class="badge badge-community">Community</span>'
+      : b.sold >= 3 ? '<span class="badge badge-hot">Bestseller</span>' : '';
+  const byline = `${esc(b.author)}${b.level && LEVELS[b.level] ? ` (${LEVELS[b.level].card})` : ''}`;
   if (ebook) {
     return `<article class="book-card">
     <a href="#/book/${b.id}" class="cover-link" aria-label="${esc(b.title)}"><span class="badges">${badges}</span>${cover(b)}</a>
     <button class="wish-btn ${state.wish.has(b.id) ? 'on' : ''}" data-wish="${b.id}" aria-label="Save to wishlist" title="Wishlist">${ICON_HEART}</button>
     <a href="#/book/${b.id}" class="b-title">${esc(b.title)}</a>
-    <div class="b-author">${esc(b.author)}</div>
+    <div class="b-author">${byline}</div>
     <div class="b-meta"><span class="price" style="color:var(--success)">Free eBook</span>${b.rating ? stars(b.rating) : ''}</div>
     <div class="b-actions"><a class="btn btn-success btn-sm" href="#/read/${b.id}">Read now</a></div>
   </article>`;
@@ -358,10 +395,10 @@ function bookCard(b) {
     </a>
     <button class="wish-btn ${state.wish.has(b.id) ? 'on' : ''}" data-wish="${b.id}" aria-label="Save to wishlist" title="Wishlist">${ICON_HEART}</button>
     <a href="#/book/${b.id}" class="b-title">${esc(b.title)}</a>
-    <div class="b-author">${esc(b.author)}</div>
+    <div class="b-author">${byline}</div>
     <div class="b-meta"><span class="price">${money(b.price)}${isMagazine(b) ? '<small class="muted"> /issue</small>' : ''}</span>${b.rating ? stars(b.rating) : ''}</div>
     <div class="b-actions">
-      <button class="btn btn-primary btn-sm" data-add="${b.id}" ${out ? 'disabled' : ''}>${out ? 'Sold out' : 'Add to cart'}</button>
+      <button class="btn btn-soft btn-sm" data-add="${b.id}" ${out ? 'disabled' : ''}>${out ? 'Sold out' : 'Add to cart'}</button>
       ${free ? `<a class="btn btn-outline btn-sm" href="#/read/${b.id}">Read free</a>` : ''}
     </div>
   </article>`;
@@ -369,10 +406,10 @@ function bookCard(b) {
 
 function writerCTA() {
   return `<section class="section"><div class="container"><div class="writer-cta">
-    <div class="wc-icon">✍️</div>
+    <div class="wc-icon">${ic('pencil-line')}</div>
     <div class="grow"><h2>Are you a writer? Publish your book here.</h2>
       <p>Share your novel, poetry, short stories or notes with thousands of readers. Submit it in a few minutes, our editors review it, and it appears in the Reader Zone free for everyone.</p></div>
-    <a class="btn btn-accent btn-lg" href="#/publish">Publish your book</a>
+    <a class="btn btn-ink btn-lg" href="#/publish">Publish your book</a>
   </div></div></section>`;
 }
 
@@ -380,15 +417,19 @@ function levelTiles(levels) {
   const count = (l) => levels.find((x) => x.level === l)?.count || 0;
   return `<div class="level-grid">${Object.entries(LEVELS).map(([k, l]) => `<a class="level-card" href="#/shop?level=${k}">
     <span class="lv-icon">${l.icon}</span><strong>${l.label}</strong><span class="muted small">${l.text}</span>
-    <span class="lv-count">${count(k)} books →</span></a>`).join('')}</div>`;
+    <span class="lv-count">${count(k)} books</span></a>`).join('')}</div>`;
 }
 
 const bookGrid = (books) => `<div class="book-grid">${books.map(bookCard).join('')}</div>`;
 const bookRow = (books) => `<div class="book-row">${books.map(bookCard).join('')}</div>`;
 
+const ROW_BUTTONS = `<span class="rn-btns"><button class="icon-btn" data-scroll="-1" aria-label="Scroll back">${ic('chevron-left')}</button><button class="icon-btn" data-scroll="1" aria-label="Scroll forward">${ic('chevron-right')}</button></span>`;
+
 function section(title, subtitle, link, inner) {
+  const scrolls = inner.startsWith('<div class="book-row"');
   return `<section class="section"><div class="container">
-    <div class="section-head"><div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div>${link ? `<a class="see-all" href="${link}">See all →</a>` : ''}</div>
+    <div class="section-head"><div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div>
+      <div class="row-nav">${link ? `<a class="see-all" href="${link}">See all</a>` : ''}${scrolls ? ROW_BUTTONS : ''}</div></div>
     ${inner}
   </div></section>`;
 }
@@ -397,14 +438,14 @@ function pagination(page, pages, makeHref) {
   if (pages <= 1) return '';
   const nums = new Set([1, pages, page, page - 1, page + 1, page - 2, page + 2].filter((n) => n >= 1 && n <= pages));
   const sorted = [...nums].sort((a, b) => a - b);
-  let html = `<a class="${page <= 1 ? 'disabled' : ''}" href="${makeHref(page - 1)}" aria-label="Previous page">‹</a>`;
+  let html = `<a class="${page <= 1 ? 'disabled' : ''}" href="${makeHref(page - 1)}" aria-label="Previous page">${ic('chevron-left')}</a>`;
   let prev = 0;
   for (const n of sorted) {
     if (n - prev > 1) html += '<span>…</span>';
     html += n === page ? `<span class="active">${n}</span>` : `<a href="${makeHref(n)}">${n}</a>`;
     prev = n;
   }
-  html += `<a class="${page >= pages ? 'disabled' : ''}" href="${makeHref(page + 1)}" aria-label="Next page">›</a>`;
+  html += `<a class="${page >= pages ? 'disabled' : ''}" href="${makeHref(page + 1)}" aria-label="Next page">${ic('chevron-right')}</a>`;
   return `<nav class="pagination" aria-label="Pagination">${html}</nav>`;
 }
 
@@ -420,8 +461,8 @@ function formData(form) { return Object.fromEntries(new FormData(form).entries()
 
 function setBusy(btn, busy, text) {
   if (!btn) return;
-  if (busy) { btn.dataset.label = btn.textContent; btn.textContent = text || 'Please wait...'; btn.disabled = true; }
-  else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; }
+  if (busy) { btn.dataset.label = btn.innerHTML; btn.textContent = text || 'Please wait...'; btn.disabled = true; }
+  else { btn.innerHTML = btn.dataset.label || btn.innerHTML; btn.disabled = false; }
 }
 
 function showError(form, message) {
@@ -435,9 +476,15 @@ function modal(title, bodyHTML) {
   const wrap = document.createElement('div');
   wrap.className = 'modal-backdrop';
   wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
-    <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+    <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn" data-close aria-label="Close">${ic('x')}</button></div>
     <div class="modal-body">${bodyHTML}</div></div>`;
-  const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
+  const opener = document.activeElement;
+  const close = () => {
+    document.removeEventListener('keydown', onKey);
+    wrap.style.pointerEvents = 'none';
+    Motion.play(wrap, [{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: Motion.IN }).then(() => wrap.remove());
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   wrap.addEventListener('click', (e) => { if (e.target === wrap || e.target.closest('[data-close]')) close(); });
   document.addEventListener('keydown', onKey);
@@ -455,6 +502,13 @@ const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Prad
    ========================================================================= */
 let routeToken = 0;
 let cleanup = null;
+let lastRoute = null; // full path of the page on screen
+let historyKey = null; // identifies the current history entry, so Back can restore its scroll position
+let pressedCover = null; // cover inside the link that was just clicked
+const scrollPositions = new Map();
+history.scrollRestoration = 'manual';
+
+const onScreen = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width ? el : null; };
 
 function parseHash() {
   const h = location.hash.slice(1) || '/';
@@ -491,8 +545,6 @@ async function router() {
   $('#mainNav').classList.remove('open');
   $('#searchSuggest').hidden = true;
   const menu = $('#userMenu'); if (menu) menu.hidden = true;
-  document.body.classList.toggle('reader-mode', path.startsWith('/read/'));
-
   // Highlight the active nav link
   const full = currentPath();
   $$('.main-nav a').forEach((a) => {
@@ -505,28 +557,77 @@ async function router() {
   });
 
   const token = ++routeToken;
+  const first = lastRoute === null;
+  const refresh = lastRoute === full; // the page asked to redraw itself: keep its scroll position and skip the transition
+  if (historyKey) scrollPositions.set(historyKey, window.scrollY);
+  let key = history.state?.key;
+  const goingBack = !!key && key !== historyKey;
+  if (!key) { key = `${Date.now()}.${token}`; history.replaceState({ key }, ''); }
+  historyKey = key;
+  const scrollTop = refresh ? window.scrollY : goingBack ? scrollPositions.get(key) || 0 : 0;
+
+  // The cover that links the old page to the new one, if there is one
+  const bookId = (s) => /^\/book\/(\d+)/.exec(s || '')?.[1];
+  const leaving = bookId(lastRoute);
+  const sharedFrom = bookId(path) ? onScreen(pressedCover?.isConnected ? pressedCover : null) : leaving && goingBack ? onScreen($('.cover-col .cover')) : null;
+  const sharedTo = () => (bookId(path) ? $('.cover-col .cover') : $$(`a[href="#/book/${leaving}"] .cover`).find(onScreen) || null);
+  pressedCover = null;
+  lastRoute = full;
+
+  // Keep the current page up while the next one loads; show a placeholder only if that takes a while
+  const bar = $('#routeBar');
+  let timers = [];
+  const settle = () => { timers.forEach(clearTimeout); timers = []; if (token === routeToken) bar.classList.remove('on'); };
+  if (!refresh) {
+    bar.classList.remove('on');
+    timers.push(setTimeout(() => { if (token === routeToken) bar.classList.add('on'); }, 120));
+    timers.push(setTimeout(() => {
+      if (token !== routeToken) return;
+      document.body.classList.remove('reader-mode');
+      app.innerHTML = loadingHTML();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }, first ? 0 : 450));
+  }
+
   const ctx = {
     params,
     token,
     alive: () => token === routeToken,
-    render(html) { if (token === routeToken) app.innerHTML = html; },
+    async render(html) {
+      settle();
+      if (token !== routeToken) return;
+      const apply = () => {
+        if (token !== routeToken) return;
+        const held = refresh ? document.activeElement?.dataset : null;
+        app.innerHTML = html;
+        document.body.classList.toggle('reader-mode', html.includes('id="reader"'));
+        window.scrollTo({ top: scrollTop, behavior: 'instant' });
+        if (held?.q) $(`[data-q="${held.q}"][data-d="${held.d}"]`)?.focus({ preventScroll: true });
+        else if (!first && !refresh) {
+          const heading = $('h1', app) || $('#main');
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
+      };
+      if (first || refresh) apply(); else await Motion.swap(apply, { from: sharedFrom, to: sharedTo });
+    },
   };
   for (const [re, fn] of routes) {
     const m = path.match(re);
     if (!m) continue;
     ctx.args = m.slice(1);
-    app.innerHTML = loadingHTML();
-    window.scrollTo(0, 0);
     try {
       await fn(ctx);
     } catch (e) {
+      settle();
       if (e.status === 401) { navigate(`/login?next=${encodeURIComponent(full)}`); return; }
-      ctx.render(`<div class="page container">${emptyHTML('⚠️', 'Something went wrong', e.message, '<a class="btn btn-primary mt-2" href="#/">Go home</a>')}</div>`);
+      await ctx.render(`<div class="page container">${emptyHTML(ic('triangle-alert'), 'Something went wrong', e.message, '<a class="btn btn-primary mt-2" href="#/">Go home</a>')}</div>`);
     }
+    if (token !== routeToken) timers.forEach(clearTimeout);
     return;
   }
   document.title = 'Page not found | Online Bookstore';
-  ctx.render(`<div class="page container">${emptyHTML('\u{1F4D5}', 'Page not found', 'The page you are looking for does not exist.', '<a class="btn btn-primary mt-2" href="#/">Back to home</a>')}</div>`);
+  await ctx.render(`<div class="page container">${emptyHTML(ic('book-x'), 'Page not found', 'The page you are looking for does not exist.', '<a class="btn btn-primary mt-2" href="#/">Back to home</a>')}</div>`);
 }
 
 function setTitle(t) { document.title = t ? `${t} | Online Bookstore & Reader Zone` : 'Online Bookstore & Reader Zone'; }
@@ -564,66 +665,157 @@ async function pageHome(ctx) {
   const viewed = await recentlyViewed();
   if (viewed.length) continueHTML += section('Recently viewed', 'Books you looked at recently.', '', bookRow(viewed));
   const community = (await api('/books?community=1&sort=added&limit=12').catch(() => ({ items: [] }))).items;
-  const heroBooks = featured.items.slice(0, 3);
-  ctx.render(`
+  const shelf = [...new Map([...featured.items, ...free.items, ...indian.items, ...popular.items].filter((b) => !isMagazine(b) && !isComic(b)).map((b) => [b.id, b])).values()].slice(0, 30);
+  const tabs = [
+    ['Modern favourites', '#/shop?sort=newest', recent.items], ['Bestsellers', '#/shop?sort=popular', popular.items],
+    ['Indian literature', '#/shop?genre=Indian%20Literature', indian.items], ['Self-help', '#/shop?genre=Self-Help', selfhelp.items],
+    ['Comics & manga', '#/shop?format=comic', comics.items], ['Magazines', '#/shop?format=magazine', magazines.items],
+    ['Engineering', '#/shop?genre=Engineering', engineering.items],
+  ];
+  const demoBook = free.items.find((b) => b.title === 'Pride and Prejudice');
+  await ctx.render(`
     <section class="hero">
-      <div class="container hero-inner">
+      <div class="container hero-copy">
+        <h1><span>${stats.books} books on the shelf.</span> <span>${stats.free_books} are free to read.</span></h1>
         <div>
-          <span class="eyebrow">✨ New: Read 240+ classics free in the Reader Zone</span>
-          <h1>Find your next <em>favourite book</em>, or start reading right now.</h1>
-          <p class="lead">Shop bestsellers, timeless classics and Indian literature at honest prices, delivered to your door. Or open the Reader Zone and read public-domain classics free in your browser.</p>
+          <p class="lead">Buy novels, textbooks, comics and magazines with free delivery over ${money(FREE_SHIP)}, or open a classic and start on page one.</p>
           <div class="hero-cta">
-            <a class="btn btn-accent btn-lg" href="#/shop">Shop books</a>
-            <a class="btn btn-outline btn-lg" href="#/reader">Open Reader Zone</a>
-          </div>
-          <div class="hero-stats">
-            <div><strong>${stats.books}+</strong><span>Books in store</span></div>
-            <div><strong>${stats.free_books}</strong><span>Free to read</span></div>
-            <div><strong>${stats.authors}</strong><span>Authors</span></div>
-            <div><strong>${stats.genres}</strong><span>Genres</span></div>
+            <a class="btn btn-primary btn-lg" href="#/shop">Shop all books</a>
+            <a class="btn btn-outline btn-lg" href="#/reader">Read a free classic</a>
           </div>
         </div>
-        <div class="hero-books">${heroBooks.map((b) => `<a href="#/book/${b.id}" class="hb">${cover(b)}</a>`).join('')}</div>
       </div>
+      <div class="shelf" id="shelf" role="group" aria-label="Featured books. Use the left and right arrow keys to look along the shelf.">${shelf.map(spine).join('')}</div>
+      <div class="shelf-board"><div class="container shelf-info" id="shelfInfo" aria-live="polite"></div></div>
     </section>
     <div class="container">
       <div class="features">
-        <div class="feature"><div class="f-icon">\u{1F69A}</div><div><strong>Free delivery</strong><span>On orders above ${money(FREE_SHIP)}</span></div></div>
-        <div class="feature"><div class="f-icon">\u{1F4D6}</div><div><strong>Read free online</strong><span>${stats.free_books} classics in the Reader Zone</span></div></div>
-        <div class="feature"><div class="f-icon">\u{1F512}</div><div><strong>Secure checkout</strong><span>Cash on delivery, UPI and cards</span></div></div>
-        <div class="feature"><div class="f-icon">↩️</div><div><strong>Easy returns</strong><span>7-day hassle-free returns</span></div></div>
+        <div class="feature"><div class="f-icon">${ic('truck')}</div><div><strong>Free delivery</strong><span>On orders above ${money(FREE_SHIP)}</span></div></div>
+        <div class="feature"><div class="f-icon">${ic('book-open')}</div><div><strong>Read free online</strong><span>${stats.free_books} books, no account needed</span></div></div>
+        <div class="feature"><div class="f-icon">${ic('banknote')}</div><div><strong>Pay your way</strong><span>Cash on delivery, UPI or card</span></div></div>
+        <div class="feature"><div class="f-icon">${ic('undo-2')}</div><div><strong>Easy returns</strong><span>Within 7 days</span></div></div>
       </div>
     </div>
     ${continueHTML}
-    ${section('Featured picks', 'Hand-picked by our booksellers this month.', '#/shop?featured=1', bookRow(featured.items))}
-    ${section('Browse by genre', 'From thrillers to philosophy, find your shelf.', '#/shop', `<div class="genre-grid">${genres.map((g) => {
-      const [c1, c2] = PALETTES[hashStr(g.genre) % PALETTES.length];
-      return `<a class="genre-card" href="#/shop?genre=${encodeURIComponent(g.genre)}" style="background:linear-gradient(135deg,${c1},${c2})">
-        <span class="g-icon">${genreIcon(g.genre)}</span><div><strong>${esc(g.genre)}</strong><br><span>${g.count} books${g.free_count ? ` · ${g.free_count} free` : ''}</span></div></a>`;
-    }).join('')}</div>`)}
-    ${section('Study smarter', `${stats.academic} textbooks and study guides for every stage of your education.`, '#/academic', levelTiles(facets.levels))}
-    ${section('Bestsellers', 'What our readers are buying right now.', '#/shop?sort=popular', bookRow(popular.items))}
-    ${section('Engineering essentials', 'Standard textbooks for every branch, from first year to M.Tech.', '#/shop?genre=Engineering', bookRow(engineering.items))}
-    ${section('Comics, graphic novels & manga', 'Superheroes, Indian classics and the best of Japanese manga.', '#/shop?format=comic', bookRow(comics.items))}
-    ${section('Magazines', 'The latest issues of news, business, science, exam prep and lifestyle magazines.', '#/shop?format=magazine', bookRow(magazines.items))}
+    ${section('Featured picks', 'Chosen by our booksellers this month.', '#/shop?featured=1', bookRow(featured.items))}
+    ${section('Browse by genre', '', '#/shop', `<div class="genre-index">${genres.map((g) => `<a href="#/shop?genre=${encodeURIComponent(g.genre)}">${genreIcon(g.genre)}${esc(g.genre)}<span>${g.count}</span></a>`).join('')}</div>`)}
     <section class="section"><div class="container">
-      <div class="promo">
-        <div>
-          <span class="badge badge-hot">READER ZONE</span>
-          <h2 class="mt-1">Read ${stats.free_books} timeless classics, completely free.</h2>
-          <p>Pride and Prejudice, Sherlock Holmes, Frankenstein, Gitanjali and many more. Adjustable fonts, day, sepia and night themes, bookmarks, and your progress saved across devices.</p>
-          <a class="btn btn-accent btn-lg mt-1" href="#/reader">Start reading free</a>
-        </div>
-        <div class="stack">${free.items.slice(0, 3).map((b) => `<a href="#/read/${b.id}" class="stack-item">${cover(b)}</a>`).join('')}</div>
-      </div>
+      <div class="section-head"><h2>More shelves</h2><div class="row-nav"><a class="see-all" id="tabAll" href="${tabs[0][1]}">See all</a>${ROW_BUTTONS}</div></div>
+      <div class="shelf-tabs" id="shelfTabs" role="tablist" aria-label="More shelves">${tabs.map(([label], n) => `<button role="tab" id="tab${n}" aria-controls="tabPanel" aria-selected="${n === 0}" tabindex="${n ? -1 : 0}">${esc(label)}</button>`).join('')}</div>
+      <div id="tabPanel" role="tabpanel" aria-labelledby="tab0">${bookRow(tabs[0][2])}</div>
     </div></section>
-    ${section('Free classics to read now', 'Public-domain masterpieces, available instantly.', '#/reader', bookRow(free.items))}
-    ${community.length ? section('From our community writers', 'Original books written by our readers, free to read.', '#/shop?community=1', bookRow(community)) : ''}
+    <section class="promo">
+      <div class="promo-copy">
+        <h2>A reading room that bends to your eyes.</h2>
+        <p>${stats.free_books} books you can read in the browser. Change the page colour, text size, font and spacing, bookmark a line, and pick up on any device where you left off.</p>
+        <a class="btn btn-accent btn-lg mt-1" href="#/reader">Open the Reader Zone</a>
+      </div>
+      <div class="demo" id="demo" data-t="light">
+        <div class="demo-bar">
+          <div class="flex" style="gap:6px" role="group" aria-label="Page colour">${[['light', 'Day'], ['sepia', 'Sepia'], ['night', 'Night']].map(([k, l]) => `<button data-demo="${k}" aria-pressed="${k === 'light'}">${l}</button>`).join('')}</div>
+          <div class="flex" style="gap:6px" role="group" aria-label="Text size"><button data-size="-2" aria-label="Smaller text">A−</button><button data-size="2" aria-label="Larger text">A+</button></div>
+        </div>
+        <div class="demo-text"><h3>Chapter 1</h3>
+          <p>It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</p>
+          <p>However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered as the rightful property of some one or other of their daughters.</p></div>
+        ${demoBook ? `<a class="btn btn-success mt-2" href="#/read/${demoBook.id}">Keep reading Pride and Prejudice</a>` : ''}
+      </div>
+    </section>
+    ${section('Free classics to read now', 'In the public domain, and open straight away.', '#/reader', bookRow(free.items))}
+    ${section('Study shelves', `${stats.academic} textbooks and guides, from first year to PhD.`, '#/academic', levelTiles(facets.levels))}
+    ${community.length ? section('From our community writers', 'Original books by our readers, free to read.', '#/shop?community=1', bookRow(community)) : ''}
     ${writerCTA()}
-    ${section('Indian Literature', 'Stories from Tagore to Arundhati Roy.', '#/shop?genre=Indian%20Literature', bookRow(indian.items))}
-    ${section('Grow every day', 'Bestselling self-help to build better habits.', '#/shop?genre=Self-Help', bookRow(selfhelp.items))}
-    ${section('Modern favourites', 'Recent releases readers love.', '#/shop?sort=newest', bookRow(recent.items))}
   `);
+  if (!ctx.alive()) return;
+  bindShelf(shelf);
+
+  const tabBtns = $$('#shelfTabs button');
+  const pick = (n) => {
+    const from = tabBtns.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+    if (n === from) return;
+    tabBtns.forEach((b, i) => { b.setAttribute('aria-selected', String(i === n)); b.tabIndex = i === n ? 0 : -1; });
+    $('#tabAll').href = tabs[n][1];
+    const panel = $('#tabPanel');
+    panel.setAttribute('aria-labelledby', `tab${n}`);
+    panel.innerHTML = bookRow(tabs[n][2]);
+    Motion.play(panel.firstElementChild, [{ opacity: 0, transform: `translateX(${n > from ? 28 : -28}px)` }, { opacity: 1, transform: 'none' }], { duration: 260 });
+  };
+  tabBtns.forEach((b, i) => {
+    b.onclick = () => pick(i);
+    b.onkeydown = (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const n = (i + step + tabBtns.length) % tabBtns.length;
+      pick(n);
+      tabBtns[n].focus();
+    };
+  });
+
+  const demo = $('#demo');
+  let size = 18;
+  $$('[data-demo]', demo).forEach((b) => b.onclick = () => {
+    demo.dataset.t = b.dataset.demo;
+    $$('[data-demo]', demo).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  });
+  $$('[data-size]', demo).forEach((b) => b.onclick = () => {
+    size = Math.max(14, Math.min(24, size + Number(b.dataset.size)));
+    demo.style.setProperty('--demo-size', `${size}px`);
+  });
+}
+
+/* ---------- Home: the shelf ---------- */
+function spine(b, i) {
+  const [c1, c2, fg] = palette(b);
+  const h = hashStr(b.title);
+  const name = b.title.split(/[:(]/)[0].trim();
+  return `<div class="sb" style="--w:${42 + (h % 4) * 7}px;--h:${268 + ((h >>> 3) % 6) * 10}px;--c1:${c1};--c2:${c2};--fg:${fg}">
+    <button class="sb-spine" data-i="${i}" tabindex="${i ? -1 : 0}" aria-pressed="false" aria-label="${esc(b.title)} by ${esc(b.author)}"><span class="sb-t">${esc(name)}</span></button>
+    <div class="sb-face"><a href="#/book/${b.id}" class="cover-link" tabindex="-1" aria-hidden="true">${cover(b)}</a></div>
+  </div>`;
+}
+
+let shelfPlayed = false; // the books slide in once per visit, not every time someone comes back to the home page
+function bindShelf(books) {
+  const row = $('#shelf');
+  const items = $$('.sb', row);
+  if (!items.length) return;
+  const open = (i, focus) => {
+    const b = books[i];
+    items.forEach((el, n) => {
+      const btn = el.firstElementChild;
+      el.classList.toggle('on', n === i);
+      btn.setAttribute('aria-pressed', String(n === i));
+      btn.tabIndex = n === i ? 0 : -1;
+    });
+    if (focus) items[i].firstElementChild.focus({ preventScroll: true });
+    // Keep the open book in view without moving the page itself
+    const left = items[i].offsetLeft - row.offsetLeft;
+    if (left < row.scrollLeft + 60 || left + 260 > row.scrollLeft + row.clientWidth) row.scrollTo({ left: left - row.clientWidth / 3, behavior: Motion.off ? 'auto' : 'smooth' });
+    const out = !isEbook(b) && b.stock < 1;
+    $('#shelfInfo').innerHTML = `<div class="si-text"><strong>${esc(b.title)}</strong><span>${esc(b.author)}, ${esc(b.genre)}</span></div>
+      <span class="si-price">${isEbook(b) ? 'Free' : money(b.price)}</span>
+      ${isReadable(b) ? `<a class="btn btn-outline" href="#/read/${b.id}">Read free</a>` : `<a class="btn btn-outline" href="#/book/${b.id}">See details</a>`}
+      ${isEbook(b) ? '' : `<button class="btn btn-accent" data-add="${b.id}" ${out ? 'disabled' : ''}>${out ? 'Sold out' : 'Add to cart'}</button>`}`;
+  };
+  row.onclick = (e) => { const s = e.target.closest('.sb-spine'); if (s) open(Number(s.dataset.i)); };
+  row.onkeydown = (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    const s = e.target.closest('.sb-spine');
+    if (!step || !s) return;
+    e.preventDefault();
+    open((Number(s.dataset.i) + step + items.length) % items.length, true);
+  };
+  const start = Math.min(innerWidth < 700 ? 1 : 5, items.length - 1);
+  if (shelfPlayed || Motion.off) { open(start); return; }
+  shelfPlayed = true;
+  $('#shelfInfo').innerHTML = '<div class="si-text"><strong>Pick a book off the shelf</strong><span>Tap a spine to see its cover.</span></div>';
+  const seen = items.slice(0, Math.ceil(innerWidth / 48));
+  Promise.all(seen.map((el, i) => Motion.play(el, [
+    { opacity: 0, transform: 'translateX(90px) rotate(7deg)' },
+    { opacity: 1, transform: 'translateX(-3px) rotate(-1.2deg)', offset: 0.75 },
+    { opacity: 1, transform: 'none' },
+  ], { duration: 520, delay: i * 26, fill: 'backwards' }))).then(() => { if (row.isConnected && !$('.sb.on', row)) open(start); });
 }
 
 /* =========================================================================
@@ -675,7 +867,7 @@ async function pageShop(ctx) {
   if (p.get('min') || p.get('max')) chips.push([`${money(p.get('min') || 0)} - ${p.get('max') ? money(p.get('max')) : 'any'}`, { min: '', max: '' }]);
   const priceRanges = [['Under ₹150', '', '150'], ['₹150 - ₹300', '150', '300'], ['₹300 - ₹500', '300', '500'], ['Over ₹500', '500', '']];
 
-  ctx.render(`<div class="page container">
+  await ctx.render(`<div class="page container">
     <div class="breadcrumbs"><a href="#/">Home</a> / <a href="#/shop">Shop</a>${genre ? ` / ${esc(genre)}` : ''}</div>
     <div class="page-head"><h1>${esc(title)}</h1><p class="muted">${result.total} book${result.total === 1 ? '' : 's'} found</p></div>
     <div class="shop-layout">
@@ -683,7 +875,7 @@ async function pageShop(ctx) {
         <h3>Type</h3>
         <div class="filter-list">
           <a href="${shopHref(p, { format: '' })}" class="${!format ? 'active' : ''}"><span>Everything</span></a>
-          ${Object.entries(FORMATS).map(([k, label]) => `<a href="${shopHref(p, { format: k })}" class="${format === k ? 'active' : ''}"><span>${{ book: '\u{1F4D6}', comic: '\u{1F4A5}', magazine: '\u{1F4F0}' }[k]} ${label}</span><span class="n">${formatCount(k)}</span></a>`).join('')}
+          ${Object.entries(FORMATS).map(([k, label]) => `<a href="${shopHref(p, { format: k })}" class="${format === k ? 'active' : ''}"><span>${{ book: ic('book-open'), comic: ic('zap'), magazine: ic('newspaper') }[k]} ${label}</span><span class="n">${formatCount(k)}</span></a>`).join('')}
         </div>
         <h3>Academic level</h3>
         <div class="filter-list">
@@ -721,8 +913,8 @@ async function pageShop(ctx) {
       <div>
         <div class="toolbar">
           <div class="flex">
-            <button class="btn btn-outline btn-sm filter-toggle" id="filterToggle">☰ Filters</button>
-            <div class="chips">${chips.map(([label, ch]) => `<a class="chip active" href="${shopHref(p, ch)}">${esc(label)} <span class="x">✕</span></a>`).join('')}</div>
+            <button class="btn btn-outline btn-sm filter-toggle" id="filterToggle">${ic('menu')} Filters</button>
+            <div class="chips">${chips.map(([label, ch]) => `<a class="chip active" href="${shopHref(p, ch)}">${esc(label)} <span class="x">${ic('x')}</span></a>`).join('')}</div>
           </div>
           <label class="flex small">Sort by
             <select id="sortSel" aria-label="Sort books">
@@ -731,7 +923,7 @@ async function pageShop(ctx) {
             </select>
           </label>
         </div>
-        ${result.items.length ? bookGrid(result.items) : emptyHTML('\u{1F50E}', 'No books found', 'Try a different search or remove some filters.', '<a class="btn btn-primary mt-2" href="#/shop">Browse all books</a>')}
+        ${result.items.length ? bookGrid(result.items) : emptyHTML(ic('search'), 'No books found', 'Try a different search or remove some filters.', '<a class="btn btn-primary mt-2" href="#/shop">Browse all books</a>')}
         ${pagination(result.page, result.pages, (n) => shopHref(p, { page: n }))}
       </div>
     </div>
@@ -752,22 +944,22 @@ async function pageShop(ctx) {
    Page: Academic & Exams hub
    ========================================================================= */
 const DISCIPLINES = [
-  ['Computer Science', '\u{1F4BB}', 'Engineering', 'Computer Science'],
-  ['Mechanical', '⚙️', 'Engineering', 'Mechanical'],
-  ['Electrical', '⚡', 'Engineering', 'Electrical'],
-  ['Electronics', '\u{1F50C}', 'Engineering', 'Electronics'],
-  ['Civil', '\u{1F3D7}️', 'Engineering', 'Civil'],
-  ['Chemical', '⚗️', 'Engineering', 'Chemical'],
-  ['Engineering Maths', '➗', 'Engineering', 'Mathematics'],
-  ['Medical (MBBS / MD)', '\u{1FA7A}', 'Medical', ''],
-  ['Science & Maths', '\u{1F9EA}', 'Science & Mathematics', ''],
-  ['Commerce & MBA', '\u{1F4CA}', 'Commerce & Management', ''],
-  ['Arts & Humanities', '\u{1F3FA}', 'Arts & Humanities', ''],
-  ['Research & PhD', '\u{1F52C}', 'Research & PhD', ''],
-  ['UPSC', '\u{1F3DB}️', 'Competitive Exams', 'UPSC'],
-  ['JEE & NEET', '\u{1F3AF}', 'Competitive Exams', 'JEE & NEET'],
-  ['SSC & Banking', '\u{1F3E6}', 'Competitive Exams', 'SSC & Banking'],
-  ['CAT & MBA entrance', '\u{1F4C8}', 'Competitive Exams', 'CAT & MBA'],
+  ['Computer Science', ic('laptop'), 'Engineering', 'Computer Science'],
+  ['Mechanical', ic('cog'), 'Engineering', 'Mechanical'],
+  ['Electrical', ic('zap'), 'Engineering', 'Electrical'],
+  ['Electronics', ic('plug'), 'Engineering', 'Electronics'],
+  ['Civil', ic('hard-hat'), 'Engineering', 'Civil'],
+  ['Chemical', ic('flask-conical'), 'Engineering', 'Chemical'],
+  ['Engineering Maths', ic('calculator'), 'Engineering', 'Mathematics'],
+  ['Medical (MBBS / MD)', ic('stethoscope'), 'Medical', ''],
+  ['Science & Maths', ic('flask-conical'), 'Science & Mathematics', ''],
+  ['Commerce & MBA', ic('chart-column'), 'Commerce & Management', ''],
+  ['Arts & Humanities', ic('amphora'), 'Arts & Humanities', ''],
+  ['Research & PhD', ic('microscope'), 'Research & PhD', ''],
+  ['UPSC', ic('landmark'), 'Competitive Exams', 'UPSC'],
+  ['JEE & NEET', ic('target'), 'Competitive Exams', 'JEE & NEET'],
+  ['SSC & Banking', ic('building-2'), 'Competitive Exams', 'SSC & Banking'],
+  ['CAT & MBA entrance', ic('trending-up'), 'Competitive Exams', 'CAT & MBA'],
 ];
 
 async function pageAcademic(ctx) {
@@ -781,9 +973,8 @@ async function pageAcademic(ctx) {
     api('/books?format=magazine&level=Competitive&limit=12'),
   ]);
   const total = facets.levels.reduce((n, l) => n + l.count, 0);
-  ctx.render(`
+  await ctx.render(`
     <section class="rz-hero academic-hero"><div class="container">
-      <span class="badge badge-hot">ACADEMIC &amp; EXAM ZONE</span>
       <h1 class="mt-1">Every textbook from first year to PhD.</h1>
       <p>${total} standard textbooks, reference books and exam guides for engineering, medical, science, commerce, humanities, research and competitive exams.</p>
       <form class="rz-search" id="acSearch"><input name="q" placeholder="Search a textbook, author or subject, e.g. Grewal, Thermodynamics, UPSC" aria-label="Search textbooks"><button class="btn btn-primary">Search</button></form>
@@ -797,7 +988,7 @@ async function pageAcademic(ctx) {
     ${section('Competitive exam preparation', 'UPSC, JEE, NEET, CAT, SSC and banking.', '#/shop?level=Competitive', bookRow(exam.items))}
     ${mags.items.length ? section('Magazines for aspirants', 'Monthly current affairs for exam preparation.', '#/shop?format=magazine&level=Competitive', bookRow(mags.items)) : ''}
     <section class="section"><div class="container"><div class="card student-note">
-      <div><h3>\u{1F393} Student offer</h3><p class="muted" style="margin:0">Use code <strong>STUDENT15</strong> at checkout for 15% off textbooks and exam guides.</p></div>
+      <div><h3>${ic('graduation-cap')} Student offer</h3><p class="muted" style="margin:0">Use code <strong>STUDENT15</strong> at checkout for 15% off textbooks and exam guides.</p></div>
       <a class="btn btn-primary" href="#/shop?academic=1">Shop textbooks</a>
     </div></div></section>
   `);
@@ -814,9 +1005,9 @@ async function pageAcademic(ctx) {
    ========================================================================= */
 const PUBLISH_LANGUAGES = ['English', 'Hindi', 'Bengali', 'Marathi', 'Tamil', 'Telugu', 'Gujarati', 'Kannada', 'Malayalam', 'Punjabi', 'Urdu', 'Other'];
 const SUB_STATUS = {
-  pending: { label: 'In review', cls: 'status-Processing', icon: '⏳' },
-  approved: { label: 'Published', cls: 'status-Delivered', icon: '✅' },
-  rejected: { label: 'Needs changes', cls: 'status-Cancelled', icon: '✏️' },
+  pending: { label: 'In review', cls: 'status-Processing', icon: ic('hourglass') },
+  approved: { label: 'Published', cls: 'status-Delivered', icon: ic('circle-check') },
+  rejected: { label: 'Needs changes', cls: 'status-Cancelled', icon: ic('pencil') },
 };
 const wordCount = (t) => (String(t).match(/\S+/g) || []).length;
 
@@ -833,7 +1024,6 @@ async function pagePublish(ctx) {
   setTitle('Write & publish your book');
   const editId = Number(ctx.params.get('edit')) || 0;
   const hero = `<section class="rz-hero publish-hero"><div class="container">
-    <span class="badge badge-hot">FOR WRITERS · FREE</span>
     <h1 class="mt-1">Publish your book. Reach real readers.</h1>
     <p>Novels, short stories, poetry, memoirs or study notes: share your writing with our community. Our editors review every submission, and approved books appear in the Reader Zone free for everyone to read.</p>
   </div></section>
@@ -845,7 +1035,7 @@ async function pagePublish(ctx) {
   </div></div></section>`;
 
   if (!state.user) {
-    ctx.render(`${hero}<div class="container" style="padding-bottom:60px"><div class="card center" style="max-width:620px;margin:0 auto">
+    await ctx.render(`${hero}<div class="container" style="padding-block:32px 60px"><div class="card center" style="max-width:620px;margin:0 auto">
       <h2>Log in to start publishing</h2>
       <p class="muted">You need a free account so we can let you know when your book is approved.</p>
       <div class="flex" style="justify-content:center"><a class="btn btn-primary btn-lg" href="#/login?next=/publish">Log in</a><a class="btn btn-outline btn-lg" href="#/register?next=/publish">Create free account</a></div>
@@ -874,7 +1064,7 @@ async function pagePublish(ctx) {
     </div>`;
   };
 
-  ctx.render(`${hero}
+  await ctx.render(`${hero}
   <div class="container" style="padding-bottom:60px">
     ${mine.length ? `<h2 id="mySubs">My submissions</h2><div class="sub-list">${mine.map(subCard).join('')}</div>` : ''}
     <div class="publish-layout mt-3">
@@ -887,7 +1077,7 @@ async function pagePublish(ctx) {
           <div class="field"><label for="pb-genre">Genre *</label><select id="pb-genre" name="genre" required>
             <option value="">Choose a genre</option>${genreNames.map((g) => `<option ${draft.genre === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></div>
           <div class="field"><label for="pb-lang">Language</label><select id="pb-lang" name="language">${PUBLISH_LANGUAGES.map((l) => `<option ${(draft.language || 'English') === l ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-          <div class="field"><label>&nbsp;</label><label class="btn btn-outline upload-btn" for="pb-file">\u{1F4C4} Upload a .txt file</label><input type="file" id="pb-file" accept=".txt,text/plain" hidden></div>
+          <div class="field"><label>&nbsp;</label><label class="btn btn-outline upload-btn" for="pb-file">${ic('file-text')} Upload a .txt file</label><input type="file" id="pb-file" accept=".txt,text/plain" hidden></div>
           <div class="field full"><label for="pb-desc">Short description * <span class="hint" id="descCount"></span></label>
             <textarea id="pb-desc" name="description" maxlength="1500" style="min-height:90px" placeholder="What is your book about? This appears on the book page (30-1500 characters).">${esc(draft.description || '')}</textarea></div>
           <div class="field full"><label for="pb-content">Your book *</label>
@@ -902,7 +1092,7 @@ async function pagePublish(ctx) {
         </div>
       </form>
       <aside class="card guidelines">
-        <h3>\u{1F4CB} Publishing guidelines</h3>
+        <h3>${ic('clipboard-list')} Publishing guidelines</h3>
         <ul>
           <li>Only submit work you wrote yourself or have the rights to share.</li>
           <li>At least 500 characters. Longer works are welcome (up to about 350,000 words).</li>
@@ -910,7 +1100,7 @@ async function pagePublish(ctx) {
           <li>Use a clear title and an honest description so readers know what to expect.</li>
           <li>Editors may ask for changes. You can edit and resubmit at any time before approval.</li>
         </ul>
-        <h3 class="mt-2">\u{1F4A1} Formatting tips</h3>
+        <h3 class="mt-2">${ic('lightbulb')} Formatting tips</h3>
         <ul>
           <li>Leave a blank line between paragraphs.</li>
           <li>Put chapter titles such as <em>Chapter 1</em>, <em>Part Two</em> or <em>Prologue</em> on their own line.</li>
@@ -1006,16 +1196,16 @@ async function pageBook(ctx) {
   const myReview = state.user && reviews.find((r) => r.user_id === state.user.id);
   const dist = [5, 4, 3, 2, 1].map((n) => [n, reviews.filter((r) => r.rating === n).length]);
 
-  ctx.render(`<div class="page container">
+  await ctx.render(`<div class="page container">
     <div class="breadcrumbs"><a href="#/">Home</a> / <a href="#/shop?genre=${encodeURIComponent(b.genre)}">${esc(b.genre)}</a> / ${esc(b.title)}</div>
     <div class="book-detail">
       <div class="cover-col">${cover(b)}</div>
       <div>
-        <div class="flex">${b.published_by ? '<span class="badge badge-community">COMMUNITY WRITER</span>' : ''}<span class="badge badge-soft">${genreIcon(b.genre)} ${esc(b.genre)}</span>${b.level && LEVELS[b.level] ? `<span class="badge badge-level">${LEVELS[b.level].label}</span>` : ''}${free ? '<span class="badge badge-free">FREE TO READ</span>' : ''}${b.featured ? '<span class="badge badge-hot">STAFF PICK</span>' : ''}</div>
+        <div class="flex">${b.published_by ? '<span class="badge badge-community">Community writer</span>' : ''}<span class="badge badge-soft">${genreIcon(b.genre)} ${esc(b.genre)}</span>${b.level && LEVELS[b.level] ? `<span class="badge badge-level">${LEVELS[b.level].label}</span>` : ''}${free ? '<span class="badge badge-free">Free to read</span>' : ''}${b.featured ? '<span class="badge badge-hot">Staff pick</span>' : ''}</div>
         <h1 class="mt-1">${esc(b.title)}</h1>
         <div class="by">${isMagazine(b) ? 'Published by' : 'by'} <a href="#/shop?q=${encodeURIComponent(b.author)}">${esc(b.author)}</a>${b.year != null ? ` · ${fmtYear(b.year)}` : ''}</div>
         <div class="flex" style="gap:14px"><a href="#reviews" class="flex" style="gap:6px">${stars(b.rating, b.review_count)}</a>
-          <button class="btn btn-ghost btn-sm" id="shareBtn" title="Share this book">\u{1F517} Share</button></div>
+          <button class="btn btn-ghost btn-sm" id="shareBtn" title="Share this book">${ic('share-2')} Share</button></div>
         <p class="mt-2" style="font-size:16px;white-space:pre-line">${esc(b.description)}</p>
 
         ${ebook ? `<div class="price-box">
@@ -1024,10 +1214,10 @@ async function pageBook(ctx) {
             ${b.publisher_name ? `<div class="small muted">Published on our site by<br><strong style="color:var(--text)">${esc(b.publisher_name)}</strong></div>` : ''}
           </div>
           <div class="flex mt-2">
-            <a class="btn btn-success btn-lg grow" href="#/read/${b.id}">\u{1F4D6} Start reading</a>
+            <a class="btn btn-success btn-lg grow" href="#/read/${b.id}">${ic('book-open')} Start reading</a>
             <button class="btn btn-outline btn-lg wish-btn-lg ${state.wish.has(b.id) ? 'on' : ''}" data-wish="${b.id}" aria-label="Save to wishlist" title="Wishlist">${ICON_HEART}</button>
           </div>
-          <p class="small muted mt-2" style="margin-bottom:0">Written by a member of our community and approved by our editors. <a href="#/publish">Publish your own book →</a></p>
+          <p class="small muted mt-2" style="margin-bottom:0">Written by a member of our community and approved by our editors. <a href="#/publish">Publish your own book</a></p>
         </div>` : `<div class="price-box">
           <div class="flex between">
             <div><div class="big-price">${money(b.price)}</div><span class="muted small">Inclusive of all taxes · ${isMagazine(b) ? 'Per issue' : esc(b.format)}</span></div>
@@ -1042,13 +1232,13 @@ async function pageBook(ctx) {
             <button class="btn btn-outline btn-lg wish-btn-lg ${state.wish.has(b.id) ? 'on' : ''}" data-wish="${b.id}" aria-label="Save to wishlist" title="Wishlist">${ICON_HEART}</button>
           </div>
           <div class="perks">
-            <div>\u{1F69A} Free delivery over ${money(FREE_SHIP)}</div>
-            <div>↩️ 7-day easy returns</div>
-            <div>\u{1F4B5} Cash on delivery</div>
+            <div>${ic('truck')} Free delivery over ${money(FREE_SHIP)}</div>
+            <div>${ic('undo-2')} 7-day easy returns</div>
+            <div>${ic('banknote')} Cash on delivery</div>
           </div>
         </div>`}
 
-        ${free && !ebook ? `<div class="read-free-box"><span class="rf-icon">\u{1F4D6}</span><div class="grow"><strong>This book is free to read online.</strong><br><span class="small muted">It is in the public domain. Read it now in the Reader Zone, no purchase needed.</span></div><a class="btn btn-success" href="#/read/${b.id}">Read now</a></div>` : ''}
+        ${free && !ebook ? `<div class="read-free-box"><span class="rf-icon">${ic('book-open')}</span><div class="grow"><strong>This book is free to read online.</strong><br><span class="small muted">It is in the public domain. Read it now in the Reader Zone, no purchase needed.</span></div><a class="btn btn-success" href="#/read/${b.id}">Read now</a></div>` : ''}
 
         <h3 class="mt-3">Book details</h3>
         <table class="detail-table">
@@ -1092,12 +1282,12 @@ async function pageBook(ctx) {
             <div class="review-head"><span class="avatar">${esc(initials(r.user_name))}</span><div class="grow"><strong>${esc(r.user_name)}</strong><div class="muted small">${fmtDate(r.created_at)}</div></div>${stars(r.rating)}
             ${state.user && (state.user.id === r.user_id || state.user.role === 'admin') ? `<button class="link-btn" data-del-review="${r.id}">Delete</button>` : ''}</div>
             ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}
-          </div>`).join('') : emptyHTML('\u{1F4AC}', 'No reviews yet', 'Be the first to review this book.')}
+          </div>`).join('') : emptyHTML(ic('message-circle'), 'No reviews yet', 'Be the first to review this book.')}
         </div>
       </div>
     </section>
 
-    ${related.length ? `<section class="section"><div class="section-head"><div><h2>More in ${esc(b.genre)}</h2></div><a class="see-all" href="#/shop?genre=${encodeURIComponent(b.genre)}">See all →</a></div>${bookRow(related)}</section>` : ''}
+    ${related.length ? `<section class="section"><div class="section-head"><div><h2>More in ${esc(b.genre)}</h2></div><div class="row-nav"><a class="see-all" href="#/shop?genre=${encodeURIComponent(b.genre)}">See all</a>${ROW_BUTTONS}</div></div>${bookRow(related)}</section>` : ''}
   </div>`);
   if (!ctx.alive()) return;
 
@@ -1144,7 +1334,7 @@ async function pageBook(ctx) {
    Page: Cart
    ========================================================================= */
 function shipProgress(subtotal) {
-  if (subtotal >= FREE_SHIP) return '<div class="ship-progress" style="background:var(--success-50);color:var(--success)">\u{1F389} You have unlocked <strong>free delivery</strong>!</div>';
+  if (subtotal >= FREE_SHIP) return '<div class="ship-progress" style="background:var(--success-50);color:var(--success)">' + ic('party-popper') + ' You have unlocked <strong>free delivery</strong>!</div>';
   const pct = Math.min(100, (subtotal / FREE_SHIP) * 100);
   return `<div class="ship-progress">Add <strong>${money(FREE_SHIP - subtotal)}</strong> more for free delivery.<div class="bar"><span style="width:${pct}%"></span></div></div>`;
 }
@@ -1153,11 +1343,11 @@ async function pageCart(ctx) {
   setTitle('Your cart');
   const data = await cart.load();
   if (!data.items.length) {
-    ctx.render(`<div class="page container"><div class="page-head"><h1>Your cart</h1></div>
-      ${emptyHTML('\u{1F6D2}', 'Your cart is empty', 'Looks like you have not added any books yet.', '<a class="btn btn-primary mt-2" href="#/shop">Start shopping</a>')}</div>`);
+    await ctx.render(`<div class="page container"><div class="page-head"><h1>Your cart</h1></div>
+      ${emptyHTML(ic('shopping-cart'), 'Your cart is empty', 'Looks like you have not added any books yet.', '<a class="btn btn-primary mt-2" href="#/shop">Start shopping</a>')}</div>`);
     return;
   }
-  ctx.render(`<div class="page container">
+  await ctx.render(`<div class="page container">
     <div class="page-head"><h1>Your cart</h1><p class="muted">${data.count} item${data.count === 1 ? '' : 's'}</p></div>
     <div class="cart-layout">
       <div class="card">
@@ -1167,7 +1357,7 @@ async function pageCart(ctx) {
             <h3><a href="#/book/${i.book_id}" style="color:inherit">${esc(i.title)}</a></h3>
             <div class="muted small">${esc(i.author)}</div>
             <div class="small mt-1">${i.stock <= 5 ? `<span class="stock-low">Only ${i.stock} left</span>` : '<span class="stock-ok">In stock</span>'}</div>
-            ${i.gutenberg_id ? `<a class="small" href="#/read/${i.book_id}">\u{1F4D6} Also free to read online</a>` : ''}
+            ${i.gutenberg_id ? `<a class="small" href="#/read/${i.book_id}">${ic('book-open')} Also free to read online</a>` : ''}
           </div>
           <div class="ci-right">
             <span class="price">${money(i.price * i.qty)}</span>
@@ -1184,7 +1374,7 @@ async function pageCart(ctx) {
         <div class="summary-row total"><span>Total</span><span>${money(data.total)}</span></div>
         <a class="btn btn-accent btn-lg btn-block mt-2" href="${state.user ? '#/checkout' : '#/login?next=/checkout'}">Proceed to checkout</a>
         <a class="btn btn-ghost btn-block mt-1" href="#/shop">Continue shopping</a>
-        <p class="small muted center mt-2">\u{1F512} Secure checkout · 7-day returns</p>
+        <p class="small muted center mt-2">${ic('lock')} Secure checkout · 7-day returns</p>
       </aside>
     </div>
   </div>`);
@@ -1197,7 +1387,7 @@ async function pageCart(ctx) {
     try { await cart.setQty(id, next); router(); } catch (e) { toast(e.message, 'error'); }
   });
   $$('[data-remove]').forEach((btn) => btn.onclick = async () => {
-    try { await cart.remove(Number(btn.dataset.remove)); toast('Removed from cart.'); router(); } catch (e) { toast(e.message, 'error'); }
+    try { await cart.remove(Number(btn.dataset.remove)); await Motion.collapse(btn.closest('.cart-item')); toast('Removed from cart.'); router(); } catch (e) { toast(e.message, 'error'); }
   });
 }
 
@@ -1210,8 +1400,8 @@ async function pageCheckout(ctx) {
   const data = await cart.load();
   if (!data.items.length) { navigate('/cart'); return; }
   const u = state.user;
-  ctx.render(`<div class="page container">
-    <div class="steps"><span class="st done"><b>✓</b>Cart</span><span class="line"></span><span class="st cur"><b>2</b>Delivery &amp; payment</span><span class="line"></span><span class="st"><b>3</b>Confirmation</span></div>
+  await ctx.render(`<div class="page container">
+    <div class="steps"><span class="st done"><b>${ic('check')}</b>Cart</span><span class="line"></span><span class="st cur"><b>2</b>Delivery &amp; payment</span><span class="line"></span><span class="st"><b>3</b>Confirmation</span></div>
     <form class="cart-layout" id="checkoutForm" novalidate>
       <div>
         <div class="card">
@@ -1228,9 +1418,9 @@ async function pageCheckout(ctx) {
         <div class="card mt-2">
           <h3>Payment method</h3>
           <div class="pay-options mt-2">
-            <label class="pay-option"><input type="radio" name="payment_method" value="cod" checked><div><strong>\u{1F4B5} Cash on Delivery</strong><span>Pay in cash or UPI when your books arrive.</span></div></label>
-            <label class="pay-option"><input type="radio" name="payment_method" value="upi"><div><strong>\u{1F4F1} UPI</strong><span>Google Pay, PhonePe, Paytm and more.</span></div></label>
-            <label class="pay-option"><input type="radio" name="payment_method" value="card"><div><strong>\u{1F4B3} Credit / Debit card</strong><span>Visa, Mastercard, RuPay.</span></div></label>
+            <label class="pay-option"><input type="radio" name="payment_method" value="cod" checked><div><strong>${ic('banknote')} Cash on Delivery</strong><span>Pay in cash or UPI when your books arrive.</span></div></label>
+            <label class="pay-option"><input type="radio" name="payment_method" value="upi"><div><strong>${ic('smartphone')} UPI</strong><span>Google Pay, PhonePe, Paytm and more.</span></div></label>
+            <label class="pay-option"><input type="radio" name="payment_method" value="card"><div><strong>${ic('credit-card')} Credit / Debit card</strong><span>Visa, Mastercard, RuPay.</span></div></label>
           </div>
           <p class="alert alert-info mt-2 small" style="margin-bottom:0">Demo store: online payments are simulated. No money is charged and no card details are collected.</p>
         </div>
@@ -1259,7 +1449,7 @@ async function pageCheckout(ctx) {
       <div class="summary-row total"><span>Total</span><span>${money(t.total)}</span></div>`;
     $('#placeBtn').textContent = `Place order · ${money(t.total)}`;
     $('#couponBox').innerHTML = t.coupon
-      ? `<div class="coupon-applied"><span>✓ <strong>${esc(t.coupon)}</strong> applied: ${esc(t.coupon_label)}</span><button type="button" class="link-btn" id="rmCoupon">Remove</button></div>`
+      ? `<div class="coupon-applied"><span>${ic('check')} <strong>${esc(t.coupon)}</strong> applied: ${esc(t.coupon_label)}</span><button type="button" class="link-btn" id="rmCoupon">Remove</button></div>`
       : `<label class="small" for="couponIn" style="font-weight:600">Have a coupon code?</label>
         <div class="coupon-row"><input id="couponIn" placeholder="Enter code" autocomplete="off"><button type="button" class="btn btn-outline btn-sm" id="applyCoupon">Apply</button></div>
         ${coupons.length ? `<div class="coupon-hints">Try: ${coupons.map((c) => `<button type="button" data-code="${esc(c.code)}" title="${esc(c.label)}">${esc(c.code)}</button>`).join('')}</div>` : ''}`;
@@ -1307,10 +1497,10 @@ async function pageOrderSuccess(ctx) {
   if (!requireLogin(ctx)) return;
   const order = await api(`/orders/${ctx.args[0]}`);
   setTitle('Order placed');
-  ctx.render(`<div class="page container" style="max-width:760px">
-    <div class="steps"><span class="st done"><b>✓</b>Cart</span><span class="line"></span><span class="st done"><b>✓</b>Delivery &amp; payment</span><span class="line"></span><span class="st cur"><b>3</b>Confirmation</span></div>
+  await ctx.render(`<div class="page container" style="max-width:760px">
+    <div class="steps"><span class="st done"><b>${ic('check')}</b>Cart</span><span class="line"></span><span class="st done"><b>${ic('check')}</b>Delivery &amp; payment</span><span class="line"></span><span class="st cur"><b>3</b>Confirmation</span></div>
     <div class="card success-hero">
-      <div class="check">✓</div>
+      <div class="check">${ic('check')}</div>
       <h1>Thank you, your order is placed!</h1>
       <p class="muted">Order <strong>#${order.id}</strong> · ${fmtDate(order.created_at)} · ${esc(order.payment_method)}</p>
       <p>We will deliver to <strong>${esc(order.ship_name)}</strong>, ${esc(order.ship_address)}, ${esc(order.ship_city)}, ${esc(order.ship_state)} - ${esc(order.ship_pincode)}.<br>Estimated delivery: <strong>${new Date(Date.now() + 5 * 864e5).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</strong></p>
@@ -1338,7 +1528,7 @@ async function pageOrders(ctx) {
   if (!requireLogin(ctx)) return;
   setTitle('My orders');
   const orders = await api('/orders');
-  ctx.render(`<div class="page container" style="max-width:960px">
+  await ctx.render(`<div class="page container" style="max-width:960px">
     <div class="page-head"><h1>My orders</h1><p class="muted">Track, review and manage your purchases.</p></div>
     ${orders.length ? orders.map((o) => `<div class="order-card">
       <div class="order-head">
@@ -1354,7 +1544,7 @@ async function pageOrders(ctx) {
         ${tracker(o.status)}
         <div class="order-items mt-2">${o.items.map((i) => `<div class="oi"><span>${i.book_id ? `<a href="#/book/${i.book_id}">${esc(i.title)}</a>` : esc(i.title)} <span class="muted">× ${i.qty}</span></span><span>${money(i.price * i.qty)}</span></div>`).join('')}</div>
       </div>
-    </div>`).join('') : emptyHTML('\u{1F4E6}', 'No orders yet', 'When you buy books, your orders will show up here.', '<a class="btn btn-primary mt-2" href="#/shop">Start shopping</a>')}
+    </div>`).join('') : emptyHTML(ic('package'), 'No orders yet', 'When you buy books, your orders will show up here.', '<a class="btn btn-primary mt-2" href="#/shop">Start shopping</a>')}
   </div>`);
   if (!ctx.alive()) return;
   $$('[data-cancel]').forEach((btn) => btn.onclick = async () => {
@@ -1372,9 +1562,9 @@ async function pageWishlist(ctx) {
   const items = await api('/wishlist');
   state.wish = new Set(items.map((b) => b.id));
   updateBadges();
-  ctx.render(`<div class="page container">
+  await ctx.render(`<div class="page container">
     <div class="page-head"><h1>My wishlist</h1><p class="muted">${items.length} saved book${items.length === 1 ? '' : 's'}</p></div>
-    ${items.length ? bookGrid(items) : emptyHTML('❤️', 'Your wishlist is empty', 'Tap the heart on any book to save it for later.', '<a class="btn btn-primary mt-2" href="#/shop">Discover books</a>')}
+    ${items.length ? bookGrid(items) : emptyHTML(ic('heart'), 'Your wishlist is empty', 'Tap the heart on any book to save it for later.', '<a class="btn btn-primary mt-2" href="#/shop">Discover books</a>')}
   </div>`);
 }
 
@@ -1387,10 +1577,10 @@ function authSide(title, text) {
       <h2>${title}</h2>
       <p>${text}</p>
       <ul>
-        <li><b>✓</b> Save your cart and wishlist across devices</li>
-        <li><b>✓</b> Track orders and delivery</li>
-        <li><b>✓</b> Sync reading progress and bookmarks</li>
-        <li><b>✓</b> Review and rate the books you love</li>
+        <li><b>${ic('check')}</b> Save your cart and wishlist across devices</li>
+        <li><b>${ic('check')}</b> Track orders and delivery</li>
+        <li><b>${ic('check')}</b> Sync reading progress and bookmarks</li>
+        <li><b>${ic('check')}</b> Review and rate the books you love</li>
       </ul>
     </div>
     <div class="auth-books" id="authBooks"></div>
@@ -1413,7 +1603,7 @@ async function pageLogin(ctx) {
   setTitle('Log in');
   const next = safeNext(ctx.params);
   if (state.user) { navigate(next); return; }
-  ctx.render(`<div class="page container"><div class="auth-wrap">
+  await ctx.render(`<div class="page container"><div class="auth-wrap">
     ${authSide('Welcome back, reader.', 'Log in to continue where you left off.')}
     <div class="auth-form">
       <h1>Log in</h1>
@@ -1461,7 +1651,7 @@ function showMfaStep(form, mfaToken, next) {
   box.id = 'mfaForm';
   box.noValidate = true;
   box.innerHTML = `
-    <div class="mfa-icon">\u{1F510}</div>
+    <div class="mfa-icon">${ic('shield-check')}</div>
     <h2 style="margin:0">Two-step verification</h2>
     <p class="muted" style="margin:0">Open your authenticator app and enter the 6-digit code for <strong>Online Bookstore</strong>.</p>
     <div class="field"><label for="mfa-code">Verification code</label>
@@ -1505,7 +1695,7 @@ async function pageRegister(ctx) {
   setTitle('Create account');
   const next = safeNext(ctx.params);
   if (state.user) { navigate(next); return; }
-  ctx.render(`<div class="page container"><div class="auth-wrap">
+  await ctx.render(`<div class="page container"><div class="auth-wrap">
     ${authSide('Join our community of readers.', 'A free account unlocks everything the store has to offer.')}
     <div class="auth-form">
       <h1>Create your account</h1>
@@ -1577,7 +1767,7 @@ async function pageAccount(ctx) {
   const tab = ctx.params.get('tab') || 'profile';
   const u = state.user;
   setTitle('My account');
-  const tabs = [['profile', '\u{1F464}', 'Profile'], ['library', '\u{1F4D6}', 'My reading'], ['bookmarks', '\u{1F516}', 'Bookmarks'], ['security', '\u{1F6E1}️', 'Security']];
+  const tabs = [['profile', ic('user'), 'Profile'], ['library', ic('book-open'), 'My reading'], ['bookmarks', ic('bookmark'), 'Bookmarks'], ['security', ic('shield-check'), 'Security']];
   let content = '';
   let sec = null;
 
@@ -1585,9 +1775,9 @@ async function pageAccount(ctx) {
     const [orders, wish, progress] = await Promise.all([api('/orders'), api('/wishlist'), api('/progress')]);
     content = `
       <div class="stat-grid">
-        <div class="stat"><span class="s-icon">\u{1F4E6}</span><div class="s-label">Orders</div><div class="s-value">${orders.length}</div></div>
-        <div class="stat"><span class="s-icon">❤️</span><div class="s-label">Wishlist</div><div class="s-value">${wish.length}</div></div>
-        <div class="stat"><span class="s-icon">\u{1F4D6}</span><div class="s-label">Books reading</div><div class="s-value">${progress.length}</div></div>
+        <div class="stat"><span class="s-icon">${ic('package')}</span><div class="s-label">Orders</div><div class="s-value">${orders.length}</div></div>
+        <div class="stat"><span class="s-icon">${ic('heart')}</span><div class="s-label">Wishlist</div><div class="s-value">${wish.length}</div></div>
+        <div class="stat"><span class="s-icon">${ic('book-open')}</span><div class="s-label">Books reading</div><div class="s-value">${progress.length}</div></div>
       </div>
       <div class="card mt-3">
         <h3>Personal details</h3>
@@ -1605,30 +1795,30 @@ async function pageAccount(ctx) {
   } else if (tab === 'library') {
     const progress = await api('/progress');
     content = `<h2>My reading</h2><p class="muted">Books you have opened in the Reader Zone. Your place is saved automatically.</p>
-      ${progress.length ? `<div class="continue-row">${progress.map(progressCard).join('')}</div>` : emptyHTML('\u{1F4D6}', 'Nothing here yet', 'Open any free classic and your progress will appear here.', '<a class="btn btn-success mt-2" href="#/reader">Browse the Reader Zone</a>')}`;
+      ${progress.length ? `<div class="continue-row">${progress.map(progressCard).join('')}</div>` : emptyHTML(ic('book-open'), 'Nothing here yet', 'Open any free classic and your progress will appear here.', '<a class="btn btn-success mt-2" href="#/reader">Browse the Reader Zone</a>')}`;
   } else if (tab === 'bookmarks') {
     const marks = await api('/bookmarks');
     content = `<h2>Bookmarks</h2><p class="muted">Pages you have bookmarked while reading.</p>
       ${marks.length ? `<div class="table-wrap"><table class="data"><thead><tr><th>Book</th><th>Page</th><th>Note</th><th>Saved</th><th></th></tr></thead><tbody>
         ${marks.map((m) => `<tr><td><strong>${esc(m.title)}</strong><div class="muted small">${esc(m.author)}</div></td><td>${m.page + 1}</td><td>${esc(m.note || '-')}</td><td class="small">${fmtDate(m.created_at)}</td>
         <td style="white-space:nowrap"><a class="btn btn-success btn-sm" href="#/read/${m.book_id}?page=${m.page}">Open</a> <button class="btn btn-danger btn-sm" data-del-bm="${m.id}">Delete</button></td></tr>`).join('')}
-      </tbody></table></div>` : emptyHTML('\u{1F516}', 'No bookmarks yet', 'Use the bookmark button while reading to save a page.')}`;
+      </tbody></table></div>` : emptyHTML(ic('bookmark'), 'No bookmarks yet', 'Use the bookmark button while reading to save a page.')}`;
   } else {
     sec = await api('/auth/security');
     content = securityCentreHTML(sec);
   }
 
-  ctx.render(`<div class="page container">
+  await ctx.render(`<div class="page container">
     <div class="page-head"><h1>My account</h1></div>
     <div class="account-layout">
       <nav class="side-menu" aria-label="Account">
         <div class="sm-user"><span class="avatar lg">${esc(initials(u.name))}</span><div><strong>${esc(u.name)}</strong><span class="muted small">Member since ${fmtDate(u.created_at)}</span></div></div>
         ${tabs.map(([key, icon, label]) => `<a href="#/account?tab=${key}" class="${tab === key ? 'active' : ''}">${icon} ${label}</a>`).join('')}
-        <a href="#/publish">✍️ My published books</a>
-        <a href="#/orders">\u{1F4E6} My orders</a>
-        <a href="#/wishlist">❤️ Wishlist</a>
-        ${u.role === 'admin' ? '<a href="#/admin">\u{1F6E0}️ Admin panel</a>' : ''}
-        <button id="acctLogout">\u{1F6AA} Log out</button>
+        <a href="#/publish">${ic('pencil-line')} My published books</a>
+        <a href="#/orders">${ic('package')} My orders</a>
+        <a href="#/wishlist">${ic('heart')} Wishlist</a>
+        ${u.role === 'admin' ? '<a href="#/admin">' + ic('wrench') + ' Admin panel</a>' : ''}
+        <button id="acctLogout">${ic('log-out')} Log out</button>
       </nav>
       <div>${content}</div>
     </div>
@@ -1685,12 +1875,12 @@ function securityCentreHTML(sec) {
       <div class="grow"><h2 style="margin:0">Security checkup: ${level[0]}</h2>
         <p class="muted" style="margin:4px 0 0">Review the items below to keep your account safe.</p></div>
     </div>
-    <div class="check-list">${checks.map(([ok, good, bad, tip]) => `<div class="check-item ${ok ? 'ok' : 'warn'}"><span class="ci-mark">${ok ? '✓' : '!'}</span>
+    <div class="check-list">${checks.map(([ok, good, bad, tip]) => `<div class="check-item ${ok ? 'ok' : 'warn'}"><span class="ci-mark">${ok ? ic('check') : '!'}</span>
       <div><strong>${esc(ok ? good : bad)}</strong>${ok ? '' : `<div class="muted small">${esc(tip)}</div>`}</div></div>`).join('')}</div>
 
     <div class="sec-grid">
       <div class="card">
-        <h3>\u{1F510} Two-step verification</h3>
+        <h3>${ic('shield-check')} Two-step verification</h3>
         ${sec.totp_enabled ? `
           <p><span class="status status-Delivered">ON</span> Each sign-in needs your password <em>and</em> a code from your authenticator app.</p>
           <p class="small muted">${sec.backup_codes_left} unused backup code${sec.backup_codes_left === 1 ? '' : 's'} left.</p>
@@ -1700,7 +1890,7 @@ function securityCentreHTML(sec) {
           <button class="btn btn-primary" id="enable2fa">Turn on two-step verification</button>`}
       </div>
       <div class="card">
-        <h3>\u{1F511} Change password</h3>
+        <h3>${ic('key-round')} Change password</h3>
         <form id="pwForm" style="display:flex;flex-direction:column;gap:12px" novalidate>
           ${passwordField('current_password', 'Current password')}
           ${passwordField('new_password', 'New password', { autocomplete: 'new-password', meter: true })}
@@ -1712,10 +1902,10 @@ function securityCentreHTML(sec) {
     </div>
 
     <div class="card mt-3">
-      <div class="flex between"><h3 style="margin:0">\u{1F4BB} Where you're signed in</h3>
+      <div class="flex between"><h3 style="margin:0">${ic('laptop')} Where you're signed in</h3>
         ${sec.sessions.length > 1 ? '<button class="btn btn-danger btn-sm" id="revokeOthers">Sign out all other devices</button>' : ''}</div>
       <div class="device-list mt-2">${sec.sessions.map((s) => `<div class="device">
-        <span class="dv-icon">${s.device.mobile ? '\u{1F4F1}' : '\u{1F5A5}️'}</span>
+        <span class="dv-icon">${s.device.mobile ? ic('smartphone') : ic('monitor')}</span>
         <div class="grow"><strong>${esc(s.device.label)}</strong> ${s.current ? '<span class="badge badge-free">THIS DEVICE</span>' : ''}
           <div class="muted small">IP ${esc(s.ip || 'unknown')} · signed in ${fmtDate(new Date(s.created_at || Date.now()).toISOString())} · active ${s.last_seen ? timeAgo(s.last_seen) : 'recently'}</div></div>
         ${s.current ? '' : `<button class="btn btn-outline btn-sm" data-revoke="${esc(s.id)}">Sign out</button>`}
@@ -1723,7 +1913,7 @@ function securityCentreHTML(sec) {
     </div>
 
     <div class="card mt-3">
-      <h3>\u{1F4DC} Recent sign-in activity</h3>
+      <h3>${ic('scroll-text')} Recent sign-in activity</h3>
       <div class="table-wrap" style="border:0"><table class="data"><thead><tr><th>Event</th><th>Device</th><th>IP address</th><th>When</th></tr></thead><tbody>
         ${sec.events.map((e) => `<tr><td><span class="ev-dot ${e.success ? 'ok' : 'bad'}"></span>${esc(e.event)}</td><td class="small">${esc(e.device)}</td><td class="small">${esc(e.ip || '-')}</td><td class="small">${fmtDateTime(e.created_at)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted center">No activity yet</td></tr>'}
       </tbody></table></div>
@@ -1731,7 +1921,7 @@ function securityCentreHTML(sec) {
     </div>
 
     <div class="card mt-3">
-      <h3>\u{1F4E6} Your data &amp; privacy</h3>
+      <h3>${ic('package')} Your data &amp; privacy</h3>
       <div class="flex between">
         <div><strong>Download your data</strong><div class="muted small">A copy of your profile, orders, reviews, reading history and sign-in history (JSON file).</div></div>
         <button class="btn btn-outline btn-sm" id="exportData">Download</button>
@@ -1850,7 +2040,7 @@ function bindSecurityCentre(sec) {
       e.preventDefault();
       try {
         const r = await api('/auth/2fa/enable', { method: 'POST', body: { code: formData(f).code } });
-        $('.modal-body', m.el).innerHTML = `<div class="center"><div class="mfa-icon">✅</div><h3>Two-step verification is on</h3></div>${backupCodesHTML(r.backup_codes)}
+        $('.modal-body', m.el).innerHTML = `<div class="center"><div class="mfa-icon">${ic('circle-check')}</div><h3>Two-step verification is on</h3></div>${backupCodesHTML(r.backup_codes)}
           <button class="btn btn-primary btn-block mt-3" data-close>I've saved my codes</button>`;
         bindBackupCodeButtons(m.el, r.backup_codes);
         state.user = { ...state.user, totp_enabled: true };
@@ -1913,19 +2103,19 @@ function bindSecurityCentre(sec) {
 /* =========================================================================
    Page: Security & privacy (public)
    ========================================================================= */
-function pageSecurityInfo(ctx) {
+async function pageSecurityInfo(ctx) {
   setTitle('Security & privacy');
   const items = [
-    ['\u{1F512}', 'Encrypted passwords', 'Passwords are never stored as plain text. They are hashed with scrypt, a slow, salted algorithm designed to resist cracking.'],
-    ['\u{1F510}', 'Two-step verification', 'Add a code from an authenticator app to every sign-in, with one-time backup codes if you lose your phone.'],
-    ['\u{1F6AB}', 'Brute-force protection', 'After several wrong passwords an account is locked for 15 minutes, and repeated attempts from one network are slowed down.'],
-    ['\u{1F36A}', 'Secure sessions', 'Sign-in cookies cannot be read by scripts, are tied to our site only, and expire after inactivity. You can sign out any device remotely.'],
-    ['\u{1F6E1}️', 'Protection against attacks', 'A strict Content Security Policy blocks injected scripts, every request is checked against cross-site forgery, and all database queries are parameterised.'],
-    ['\u{1F4DC}', 'Activity you can see', 'Your Security centre shows every sign-in attempt with device and IP address, so you can spot anything unusual.'],
-    ['\u{1F4B3}', 'No card details stored', 'We never ask for or store card numbers on this site.'],
-    ['\u{1F4E6}', 'Your data, your choice', 'Download a copy of your data or permanently delete your account at any time.'],
+    [ic('lock'), 'Encrypted passwords', 'Passwords are never stored as plain text. They are hashed with scrypt, a slow, salted algorithm designed to resist cracking.'],
+    [ic('shield-check'), 'Two-step verification', 'Add a code from an authenticator app to every sign-in, with one-time backup codes if you lose your phone.'],
+    [ic('ban'), 'Brute-force protection', 'After several wrong passwords an account is locked for 15 minutes, and repeated attempts from one network are slowed down.'],
+    [ic('cookie'), 'Secure sessions', 'Sign-in cookies cannot be read by scripts, are tied to our site only, and expire after inactivity. You can sign out any device remotely.'],
+    [ic('shield-check'), 'Protection against attacks', 'A strict Content Security Policy blocks injected scripts, every request is checked against cross-site forgery, and all database queries are parameterised.'],
+    [ic('scroll-text'), 'Activity you can see', 'Your Security centre shows every sign-in attempt with device and IP address, so you can spot anything unusual.'],
+    [ic('credit-card'), 'No card details stored', 'We never ask for or store card numbers on this site.'],
+    [ic('package'), 'Your data, your choice', 'Download a copy of your data or permanently delete your account at any time.'],
   ];
-  ctx.render(`
+  await ctx.render(`
     <section class="rz-hero security-hero"><div class="container">
       <span class="badge badge-hot">SECURITY &amp; PRIVACY</span>
       <h1 class="mt-1">Your account and data, protected.</h1>
@@ -1953,33 +2143,33 @@ function pageSecurityInfo(ctx) {
 async function pageAdmin(ctx) {
   if (!requireLogin(ctx)) return;
   if (state.user.role !== 'admin') {
-    ctx.render(`<div class="page container">${emptyHTML('\u{1F512}', 'Admins only', 'You do not have permission to view this page.', '<a class="btn btn-primary mt-2" href="#/">Go home</a>')}</div>`);
+    await ctx.render(`<div class="page container">${emptyHTML(ic('lock'), 'Admins only', 'You do not have permission to view this page.', '<a class="btn btn-primary mt-2" href="#/">Go home</a>')}</div>`);
     return;
   }
   const tab = ctx.params.get('tab') || 'dashboard';
   setTitle('Admin panel');
   const pendingSubs = (await api('/admin/submissions?status=pending')).length;
   const tabs = [['dashboard', 'Dashboard'], ['submissions', `Book submissions${pendingSubs ? ` <span class="tab-count">${pendingSubs}</span>` : ''}`],
-    ['books', 'Books'], ['orders', 'Orders'], ['users', 'Customers'], ['messages', 'Messages'], ['security', '\u{1F6E1}️ Security']];
+    ['books', 'Books'], ['orders', 'Orders'], ['users', 'Customers'], ['messages', 'Messages'], ['security', '' + ic('shield-check') + ' Security']];
   let content = '';
 
   if (tab === 'security') {
     const s = await api('/admin/security');
     const c = s.counts;
     content = `
-      ${c.admins_without_2fa ? `<a class="alert alert-error" style="display:block" href="#/account?tab=security">⚠️ ${c.admins_without_2fa} admin account${c.admins_without_2fa === 1 ? ' does' : 's do'} not use two-step verification. Admin accounts should always have it on. <strong>Turn it on now →</strong></a>` : ''}
+      ${c.admins_without_2fa ? `<a class="alert alert-error" style="display:block" href="#/account?tab=security">${ic('triangle-alert')} ${c.admins_without_2fa} admin account${c.admins_without_2fa === 1 ? ' does' : 's do'} not use two-step verification. Admin accounts should always have it on. <strong>Turn it on now →</strong></a>` : ''}
       <div class="stat-grid">
-        <div class="stat"><span class="s-icon">\u{1F6A8}</span><div class="s-label">Failed sign-ins (24 h)</div><div class="s-value">${c.failed_24h}</div></div>
-        <div class="stat"><span class="s-icon">\u{1F512}</span><div class="s-label">Locked accounts</div><div class="s-value">${c.locked}</div></div>
-        <div class="stat"><span class="s-icon">\u{1F510}</span><div class="s-label">Users with 2-step</div><div class="s-value">${c.with_2fa} / ${c.users}</div></div>
-        <div class="stat"><span class="s-icon">\u{1F4BB}</span><div class="s-label">Active sessions</div><div class="s-value">${c.active_sessions}</div></div>
+        <div class="stat"><span class="s-icon">${ic('siren')}</span><div class="s-label">Failed sign-ins (24 h)</div><div class="s-value">${c.failed_24h}</div></div>
+        <div class="stat"><span class="s-icon">${ic('lock')}</span><div class="s-label">Locked accounts</div><div class="s-value">${c.locked}</div></div>
+        <div class="stat"><span class="s-icon">${ic('shield-check')}</span><div class="s-label">Users with 2-step</div><div class="s-value">${c.with_2fa} / ${c.users}</div></div>
+        <div class="stat"><span class="s-icon">${ic('laptop')}</span><div class="s-label">Active sessions</div><div class="s-value">${c.active_sessions}</div></div>
       </div>
       ${s.locked.length ? `<h3 class="mt-3">Locked accounts</h3><div class="table-wrap"><table class="data"><tbody>
         ${s.locked.map((u) => `<tr><td><strong>${esc(u.name)}</strong><div class="muted small">${esc(u.email)}</div></td><td class="small">unlocks in ${Math.max(1, Math.ceil((u.locked_until - Date.now()) / 60000))} min</td>
         <td><button class="btn btn-outline btn-sm" data-unlock="${u.id}">Unlock now</button></td></tr>`).join('')}</tbody></table></div>` : ''}
       <h3 class="mt-3">Recent failed sign-ins</h3>
       <div class="table-wrap"><table class="data"><thead><tr><th>Email tried</th><th>What happened</th><th>Device</th><th>IP</th><th>When</th></tr></thead><tbody>
-        ${s.failed.map((e) => `<tr><td>${esc(e.email || '-')}</td><td>${esc(e.event)}</td><td class="small">${esc(e.device)}</td><td class="small">${esc(e.ip || '-')}</td><td class="small">${fmtDateTime(e.created_at)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted center">No failed sign-ins \u{1F389}</td></tr>'}
+        ${s.failed.map((e) => `<tr><td>${esc(e.email || '-')}</td><td>${esc(e.event)}</td><td class="small">${esc(e.device)}</td><td class="small">${esc(e.ip || '-')}</td><td class="small">${fmtDateTime(e.created_at)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted center">No failed sign-ins ' + ic('party-popper') + '</td></tr>'}
       </tbody></table></div>
       <h3 class="mt-3">Admin audit log</h3>
       <div class="table-wrap"><table class="data"><thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Details</th><th>IP</th></tr></thead><tbody>
@@ -2001,19 +2191,19 @@ async function pageAdmin(ctx) {
           <td style="white-space:nowrap"><button class="btn btn-outline btn-sm" data-review="${s.id}">${s.status === 'pending' ? 'Review' : 'View'}</button>
             ${s.book_id ? `<a class="btn btn-ghost btn-sm" href="#/book/${s.book_id}">Book page</a>` : ''}</td>
         </tr>`).join('')}
-      </tbody></table></div>` : emptyHTML('\u{1F4ED}', filter === 'pending' ? 'No books waiting for review' : 'Nothing here', filter === 'pending' ? 'New submissions from writers will appear here.' : 'Try another filter.')}`;
+      </tbody></table></div>` : emptyHTML(ic('inbox'), filter === 'pending' ? 'No books waiting for review' : 'Nothing here', filter === 'pending' ? 'New submissions from writers will appear here.' : 'Try another filter.')}`;
   } else if (tab === 'dashboard') {
     const s = await api('/admin/stats');
     const t = s.totals;
     content = `
-      ${t.pending_submissions ? `<a class="alert alert-info flex between" href="#/admin?tab=submissions" style="display:flex">✍️ <span class="grow"><strong>${t.pending_submissions} book submission${t.pending_submissions === 1 ? '' : 's'}</strong> waiting for your review.</span><span>Review now →</span></a>` : ''}
+      ${t.pending_submissions ? `<a class="alert alert-info flex between" href="#/admin?tab=submissions" style="display:flex">${ic('pencil-line')} <span class="grow"><strong>${t.pending_submissions} book submission${t.pending_submissions === 1 ? '' : 's'}</strong> waiting for your review.</span><span>Review now →</span></a>` : ''}
       <div class="stat-grid">
-        <div class="stat"><span class="s-icon">\u{1F4B0}</span><div class="s-label">Revenue</div><div class="s-value">${money(t.revenue)}</div></div>
-        <div class="stat"><span class="s-icon">\u{1F4E6}</span><div class="s-label">Orders</div><div class="s-value">${t.orders}</div><span class="small muted">${t.pending_orders} to fulfil</span></div>
-        <div class="stat"><span class="s-icon">\u{1F465}</span><div class="s-label">Customers</div><div class="s-value">${t.users}</div></div>
-        <div class="stat"><span class="s-icon">\u{1F4DA}</span><div class="s-label">Books</div><div class="s-value">${t.books}</div></div>
-        <div class="stat"><span class="s-icon">⭐</span><div class="s-label">Reviews</div><div class="s-value">${t.reviews}</div></div>
-        <div class="stat"><span class="s-icon">✉️</span><div class="s-label">Messages / subscribers</div><div class="s-value">${t.messages} / ${t.subscribers}</div></div>
+        <div class="stat"><span class="s-icon">${ic('coins')}</span><div class="s-label">Revenue</div><div class="s-value">${money(t.revenue)}</div></div>
+        <div class="stat"><span class="s-icon">${ic('package')}</span><div class="s-label">Orders</div><div class="s-value">${t.orders}</div><span class="small muted">${t.pending_orders} to fulfil</span></div>
+        <div class="stat"><span class="s-icon">${ic('users')}</span><div class="s-label">Customers</div><div class="s-value">${t.users}</div></div>
+        <div class="stat"><span class="s-icon">${ic('library')}</span><div class="s-label">Books</div><div class="s-value">${t.books}</div></div>
+        <div class="stat"><span class="s-icon">${ic('star')}</span><div class="s-label">Reviews</div><div class="s-value">${t.reviews}</div></div>
+        <div class="stat"><span class="s-icon">${ic('mail')}</span><div class="s-label">Messages / subscribers</div><div class="s-value">${t.messages} / ${t.subscribers}</div></div>
       </div>
       <div class="cart-layout mt-3" style="grid-template-columns:1.4fr 1fr">
         <div><h3>Recent orders</h3><div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>
@@ -2039,7 +2229,7 @@ async function pageAdmin(ctx) {
       </div>
       <div class="table-wrap"><table class="data"><thead><tr><th>ID</th><th>Book</th><th>Genre</th><th>Price</th><th>Stock</th><th>Free</th><th></th></tr></thead><tbody>
         ${res.items.map((b) => `<tr><td>${b.id}</td><td><a href="#/book/${b.id}"><strong>${esc(b.title)}</strong></a><div class="muted small">${esc(b.author)} · ${fmtYear(b.year)}</div></td>
-        <td>${esc(b.genre)}</td><td>${money(b.price)}</td><td><span class="${b.stock > 5 ? 'stock-ok' : b.stock ? 'stock-low' : 'stock-out'}">${b.stock}</span></td><td>${b.gutenberg_id ? '✓' : ''}</td>
+        <td>${esc(b.genre)}</td><td>${money(b.price)}</td><td><span class="${b.stock > 5 ? 'stock-ok' : b.stock ? 'stock-low' : 'stock-out'}">${b.stock}</span></td><td>${b.gutenberg_id ? ic('check') : ''}</td>
         <td style="white-space:nowrap"><button class="btn btn-outline btn-sm" data-edit="${b.id}">Edit</button> <button class="btn btn-danger btn-sm" data-del="${b.id}">Delete</button></td></tr>`).join('')}
       </tbody></table></div>
       ${pagination(res.page, res.pages, (n) => `#/admin?tab=books&q=${encodeURIComponent(q)}&page=${n}`)}`;
@@ -2069,10 +2259,10 @@ async function pageAdmin(ctx) {
     content = msgs.length ? msgs.map((m) => `<div class="card" style="margin-bottom:12px">
       <div class="flex between"><div><strong>${esc(m.subject || '(no subject)')}</strong><div class="muted small">${esc(m.name)} &lt;${esc(m.email)}&gt; · ${fmtDate(m.created_at)}</div></div>
       <button class="btn btn-danger btn-sm" data-del-msg="${m.id}">Delete</button></div>
-      <p class="mt-1" style="white-space:pre-wrap;margin-bottom:0">${esc(m.message)}</p></div>`).join('') : emptyHTML('✉️', 'No messages', 'Messages from the contact form will appear here.');
+      <p class="mt-1" style="white-space:pre-wrap;margin-bottom:0">${esc(m.message)}</p></div>`).join('') : emptyHTML(ic('mail'), 'No messages', 'Messages from the contact form will appear here.');
   }
 
-  ctx.render(`<div class="page container">
+  await ctx.render(`<div class="page container">
     <div class="page-head flex between"><div><h1>Admin panel</h1><p class="muted">Manage your store, orders and customers.</p></div></div>
     <div class="tabs">${tabs.map(([k, l]) => `<a href="#/admin?tab=${k}" class="${tab === k ? 'active' : ''}">${l}</a>`).join('')}</div>    ${content}
   </div>`);
@@ -2139,8 +2329,8 @@ async function reviewSubmission(id) {
     ${s.status !== 'approved' ? `<form id="reviewForm2" class="mt-3">
       <div class="field"><label for="rv-note">Note to the writer</label><textarea id="rv-note" name="note" maxlength="1000" placeholder="Required when sending back. Optional when approving." style="min-height:80px"></textarea></div>
       <label class="checkbox mt-1"><input type="checkbox" name="featured"> Feature on the home page after publishing</label>
-      <div class="flex mt-2"><button class="btn btn-success" type="button" id="approveBtn">✅ Approve &amp; publish</button>
-      <button class="btn btn-danger" type="button" id="rejectBtn">✏️ Send back for changes</button></div>
+      <div class="flex mt-2"><button class="btn btn-success" type="button" id="approveBtn">${ic('circle-check')} Approve &amp; publish</button>
+      <button class="btn btn-danger" type="button" id="rejectBtn">${ic('pencil')} Send back for changes</button></div>
     </form>` : `<a class="btn btn-success mt-2" href="#/read/${s.book_id}" data-close>Open in Reader Zone</a>`}`);
   const more = $('#moreText', m.el);
   if (more) more.onclick = () => {
@@ -2229,11 +2419,10 @@ async function pageReaderZone(ctx) {
     return `#/reader${p.toString() ? '?' + p : ''}`;
   };
 
-  ctx.render(`
+  await ctx.render(`
     <section class="rz-hero"><div class="container">
-      <span class="badge badge-hot">READER ZONE · 100% FREE</span>
       <h1 class="mt-1">Read timeless classics, free, right in your browser.</h1>
-      <p>${books.total && !q && !genre ? books.total : '99'} public-domain books with a comfortable reader: adjustable text, day, sepia and night themes, chapters, bookmarks and synced progress.</p>
+      <p>${!q && !genre ? books.total + ' free' : 'Free'} books with a comfortable reader: adjustable text, day, sepia and night themes, chapters, bookmarks and synced progress.</p>
       <form class="rz-search" id="rzSearch"><input name="q" value="${esc(q)}" placeholder="Search free books by title or author..." aria-label="Search free books"><button class="btn btn-success">Search</button></form>
     </div></section>
 
@@ -2245,7 +2434,7 @@ async function pageReaderZone(ctx) {
         <a class="chip ${!genre ? 'active' : ''}" href="${rzHref({ genre: '' })}">All</a>
         ${genres.filter((g) => g.free_count).map((g) => `<a class="chip ${genre === g.genre ? 'active' : ''}" href="${rzHref({ genre: g.genre })}">${genreIcon(g.genre)} ${esc(g.genre)} <span class="muted">${g.free_count}</span></a>`).join('')}
       </div>
-      ${books.items.length ? bookGrid(books.items) : emptyHTML('\u{1F50E}', 'No free books found', 'Try another search.', `<a class="btn btn-success mt-2" href="#/reader">Show all free books</a>`)}
+      ${books.items.length ? bookGrid(books.items) : emptyHTML(ic('search'), 'No free books found', 'Try another search.', `<a class="btn btn-success mt-2" href="#/reader">Show all free books</a>`)}
     </div></section>
 
     ${community.items.length && !q && !genre ? section('From our community writers', 'Original books by our readers, reviewed by our editors.', '#/shop?community=1', bookRow(community.items)) : ''}
@@ -2254,10 +2443,10 @@ async function pageReaderZone(ctx) {
     <section class="section"><div class="container">
       <div class="section-head"><h2>How the Reader Zone works</h2></div>
       <div class="how-grid">
-        <div class="card"><div class="h-icon">\u{1F4DA}</div><h3>Pick a classic</h3><p class="muted small">Every book here is in the public domain, so it is free for everyone.</p></div>
-        <div class="card"><div class="h-icon">\u{1F3A8}</div><h3>Make it yours</h3><p class="muted small">Change font, size, spacing and switch between day, sepia and night modes.</p></div>
-        <div class="card"><div class="h-icon">\u{1F516}</div><h3>Bookmark pages</h3><p class="muted small">Save pages with notes and jump straight back to them later.</p></div>
-        <div class="card"><div class="h-icon">\u{1F504}</div><h3>Sync progress</h3><p class="muted small">Log in and your place is saved to your account on every device.</p></div>
+        <div class="card"><div class="h-icon">${ic('library')}</div><h3>Pick a classic</h3><p class="muted small">Every book here is in the public domain, so it is free for everyone.</p></div>
+        <div class="card"><div class="h-icon">${ic('palette')}</div><h3>Make it yours</h3><p class="muted small">Change font, size, spacing and switch between day, sepia and night modes.</p></div>
+        <div class="card"><div class="h-icon">${ic('bookmark')}</div><h3>Bookmark pages</h3><p class="muted small">Save pages with notes and jump straight back to them later.</p></div>
+        <div class="card"><div class="h-icon">${ic('refresh-cw')}</div><h3>Sync progress</h3><p class="muted small">Log in and your place is saved to your account on every device.</p></div>
       </div>
     </div></section>
   `);
@@ -2308,7 +2497,7 @@ function paginate(text, perPage = 2600) {
 }
 
 const READER_DEFAULTS = { theme: 'light', size: 19, font: 'serif', width: 720, line: 1.8 };
-const FONTS = { serif: "'Merriweather', Georgia, serif", classic: "Georgia, 'Times New Roman', serif", sans: "'Inter', system-ui, sans-serif" };
+const FONTS = { serif: "'Merriweather', Georgia, serif", classic: "Georgia, 'Times New Roman', serif", sans: "'Mukta', system-ui, sans-serif" };
 
 async function pageRead(ctx) {
   const id = Number(ctx.args[0]);
@@ -2316,32 +2505,33 @@ async function pageRead(ctx) {
   setTitle(`Reading: ${book.title}`);
   if (!isReadable(book)) {
     document.body.classList.remove('reader-mode');
-    ctx.render(`<div class="page container">${emptyHTML('\u{1F512}', 'Not available to read online', `"${book.title}" is still under copyright, so it cannot be read for free. You can buy a paperback copy instead.`, `<a class="btn btn-primary mt-2" href="#/book/${id}">View in store</a> <a class="btn btn-outline mt-2" href="#/reader">Browse free books</a>`)}</div>`);
+    await ctx.render(`<div class="page container">${emptyHTML(ic('lock'), 'Not available to read online', `"${book.title}" is still under copyright, so it cannot be read for free. You can buy a paperback copy instead.`, `<a class="btn btn-primary mt-2" href="#/book/${id}">View in store</a> <a class="btn btn-outline mt-2" href="#/reader">Browse free books</a>`)}</div>`);
     return;
   }
 
   let settings = { ...READER_DEFAULTS, ...store.get('readerSettings', {}) };
-  ctx.render(`<div class="reader theme-${settings.theme}" id="reader">
+  await ctx.render(`<div class="reader theme-${settings.theme}" id="reader">
     <div class="reader-bar">
-      <a class="r-btn" href="#/book/${id}" title="Back to book">← <span class="r-label">Back</span></a>
-      <button class="r-btn" id="tocBtn" title="Contents">☰ <span class="r-label">Contents</span></button>
+      <a class="r-btn" href="#/book/${id}" title="Back to book">${ic('arrow-left')} <span class="r-label">Back</span></a>
+      <button class="r-btn" id="tocBtn" title="Contents" aria-label="Contents">${ic('menu')} <span class="r-label">Contents</span></button>
       <div class="rb-title"><strong>${esc(book.title)}</strong><span>${esc(book.author)}</span></div>
-      <button class="r-btn" id="bmBtn" title="Bookmark this page">\u{1F516}</button>
-      <button class="r-btn" id="bmListBtn" title="Bookmarks">\u{1F4D1} <span class="r-label">Bookmarks</span></button>
-      <button class="r-btn" id="setBtn" title="Reading settings">Aa</button>
-      <button class="r-btn" id="fsBtn" title="Full screen">⛶</button>
+      <button class="r-btn" id="bmBtn" title="Bookmark this page" aria-label="Bookmark this page">${ic('bookmark')}</button>
+      <button class="r-btn" id="bmListBtn" title="Bookmarks" aria-label="Bookmarks">${ic('book-marked')} <span class="r-label">Bookmarks</span></button>
+      <button class="r-btn" id="setBtn" title="Reading settings" aria-label="Reading settings">Aa</button>
+      <button class="r-btn" id="fsBtn" title="Full screen" aria-label="Full screen">${ic('maximize')}</button>
     </div>
     <div class="reader-progress-top"><span id="topProg"></span></div>
     <div class="reader-loading" id="rLoading"><div><div class="spinner"></div><p class="mt-2">Opening <strong>${esc(book.title)}</strong>...</p>${book.gutenberg_id ? '<p class="small" style="color:var(--r-muted)">The first time a book is opened it is downloaded from Project Gutenberg. This can take a few seconds.</p>' : ''}</div></div>
     <div class="reader-body" id="rBody" hidden><article class="reader-page" id="rPage" tabindex="-1"></article></div>
     <div class="reader-foot" id="rFoot" hidden>
-      <button class="r-btn" id="prevBtn">‹ <span class="r-label">Previous</span></button>
+      <button class="r-btn" id="prevBtn" aria-label="Previous page">${ic('chevron-left')} <span class="r-label">Previous</span></button>
       <input type="range" id="pgRange" min="1" value="1" aria-label="Go to page">
       <span class="pg" id="pgLabel"></span>
-      <button class="r-btn" id="nextBtn"><span class="r-label">Next</span> ›</button>
+      <button class="r-btn" id="nextBtn" aria-label="Next page"><span class="r-label">Next</span> ${ic('chevron-right')}</button>
     </div>
   </div>`);
 
+  if (!ctx.alive()) return;
   const reader = $('#reader');
   const applySettings = () => {
     reader.className = `reader theme-${settings.theme}`;
@@ -2359,7 +2549,7 @@ async function pageRead(ctx) {
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       if (!ctx.alive()) return;
-      $('#rLoading').innerHTML = `<div><p style="font-size:40px">\u{1F4E1}</p><h3>Could not open this book</h3><p style="color:var(--r-muted)">${esc(err.error || 'Please try again.')}</p><button class="r-btn mt-2" id="retryRead">Try again</button></div>`;
+      $('#rLoading').innerHTML = `<div><p style="font-size:40px">${ic('satellite-dish')}</p><h3>Could not open this book</h3><p style="color:var(--r-muted)">${esc(err.error || 'Please try again.')}</p><button class="r-btn mt-2" id="retryRead">Try again</button></div>`;
       $('#retryRead').onclick = () => router();
       return;
     }
@@ -2395,9 +2585,15 @@ async function pageRead(ctx) {
   }, 700);
 
   const currentChapter = () => [...chapters].reverse().find((c) => c.page <= page);
+  let turning = null;
   const show = (n, focus = true) => {
+    const before = page;
     page = Math.max(0, Math.min(total - 1, n));
-    $('#rPage').innerHTML = pages[page];
+    const sheet = $('#rPage');
+    sheet.innerHTML = pages[page];
+    // The new page arrives from the side you are heading towards
+    turning?.cancel();
+    if (page !== before && !Motion.off) turning = sheet.animate([{ opacity: 0, transform: `translateX(${page > before ? 36 : -36}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: Motion.OUT });
     range.value = page + 1;
     const pct = Math.round(((page + 1) / total) * 100);
     const ch = currentChapter();
@@ -2407,7 +2603,7 @@ async function pageRead(ctx) {
     $('#prevBtn').disabled = page === 0;
     $('#nextBtn').disabled = page === total - 1;
     $('#bmBtn').classList.toggle('on', bookmarks.some((b) => b.page === page));
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     if (focus) $('#rPage').focus({ preventScroll: true });
     saveProgress();
   };
@@ -2420,14 +2616,21 @@ async function pageRead(ctx) {
 
   // Side panels: contents, bookmarks, settings
   let panel = null;
-  const closePanel = () => { if (panel) { panel.remove(); panel = null; } };
+  const closePanel = (animate = true) => {
+    if (!panel) return;
+    const el = panel;
+    panel = null;
+    if (!animate) { el.remove(); return; }
+    Motion.play(el, [{ transform: 'none' }, { transform: 'translateX(100%)' }], { duration: 170, easing: Motion.IN }).then(() => el.remove());
+  };
   const openPanel = (title, html, bind) => {
-    closePanel();
+    const wasOpen = !!panel;
+    closePanel(false);
     panel = document.createElement('aside');
-    panel.className = 'reader-panel';
-    panel.innerHTML = `<div class="rp-head"><h3>${title}</h3><button class="r-btn" data-close-panel aria-label="Close">✕</button></div><div class="rp-body">${html}</div>`;
+    panel.className = `reader-panel${wasOpen ? ' still' : ''}`;
+    panel.innerHTML = `<div class="rp-head"><h3>${title}</h3><button class="r-btn" data-close-panel aria-label="Close">${ic('x')}</button></div><div class="rp-body">${html}</div>`;
     reader.appendChild(panel);
-    $('[data-close-panel]', panel).onclick = closePanel;
+    $('[data-close-panel]', panel).onclick = () => closePanel();
     if (bind) bind(panel);
   };
 
@@ -2442,8 +2645,8 @@ async function pageRead(ctx) {
   };
 
   const renderBookmarks = () => openPanel('Bookmarks', bookmarks.length
-    ? bookmarks.slice().sort((a, b) => a.page - b.page).map((b) => `<div class="bm" data-go="${b.page}"><span><strong>Page ${b.page + 1}</strong>${b.note ? `<br><span class="small" style="color:var(--r-muted)">${esc(b.note)}</span>` : ''}</span><button class="r-btn" data-del-bm="${b.id}" title="Delete" style="height:30px;min-width:30px;padding:0 8px">✕</button></div>`).join('')
-    : '<p style="padding:10px;color:var(--r-muted)">No bookmarks yet. Tap \u{1F516} at the top to bookmark the page you are on.</p>',
+    ? bookmarks.slice().sort((a, b) => a.page - b.page).map((b) => `<div class="bm" data-go="${b.page}"><span><strong>Page ${b.page + 1}</strong>${b.note ? `<br><span class="small" style="color:var(--r-muted)">${esc(b.note)}</span>` : ''}</span><button class="r-btn" data-del-bm="${b.id}" title="Delete" style="height:30px;min-width:30px;padding:0 8px">${ic('x')}</button></div>`).join('')
+    : '<p style="padding:10px;color:var(--r-muted)">No bookmarks yet. Tap ' + ic('bookmark') + ' at the top to bookmark the page you are on.</p>',
   (p) => {
     $$('[data-go]', p).forEach((el) => el.onclick = (e) => { if (e.target.closest('[data-del-bm]')) return; closePanel(); show(Number(el.dataset.go)); });
     $$('[data-del-bm]', p).forEach((btn) => btn.onclick = async () => {
@@ -2532,10 +2735,9 @@ async function pageAbout(ctx) {
   setTitle('About us');
   const stats = await api('/stats');
   const { items } = await api('/books?featured=1&limit=4');
-  ctx.render(`<div class="page container">
+  await ctx.render(`<div class="page container">
     <div class="about-grid">
       <div>
-        <span class="badge badge-soft">OUR STORY</span>
         <h1 class="mt-1" style="font-size:42px">A bookshop for every kind of reader.</h1>
         <p style="font-size:17px">Online Bookstore &amp; Reader Zone started with a simple belief: everyone deserves access to great books. We sell carefully chosen new books at fair prices and deliver them across India.</p>
         <p style="font-size:17px">And because the world's greatest classics belong to everyone, our <a href="#/reader">Reader Zone</a> lets you read ${stats.free_books} public-domain books completely free, with a reader designed for long, comfortable sessions.</p>
@@ -2550,9 +2752,9 @@ async function pageAbout(ctx) {
     <section class="section">
       <div class="section-head"><h2>What we believe in</h2></div>
       <div class="values">
-        <div class="card"><h3>\u{1F4DA} Curated, not cluttered</h3><p class="muted">Every title is chosen by readers, for readers. Quality over endless lists.</p></div>
-        <div class="card"><h3>\u{1F30F} Reading for all</h3><p class="muted">Free classics online, honest prices and cash on delivery across India.</p></div>
-        <div class="card"><h3>\u{1F91D} Real support</h3><p class="muted">Questions about an order? Our team replies within one working day.</p></div>
+        <div class="card"><h3>${ic('library')} Curated, not cluttered</h3><p class="muted">Every title is chosen by readers, for readers. Quality over endless lists.</p></div>
+        <div class="card"><h3>${ic('globe')} Reading for all</h3><p class="muted">Free classics online, honest prices and cash on delivery across India.</p></div>
+        <div class="card"><h3>${ic('handshake')} Real support</h3><p class="muted">Questions about an order? Our team replies within one working day.</p></div>
       </div>
     </section>
   </div>`);
@@ -2561,13 +2763,13 @@ async function pageAbout(ctx) {
 async function pageContact(ctx) {
   setTitle('Contact us');
   const u = state.user;
-  ctx.render(`<div class="page container">
+  await ctx.render(`<div class="page container">
     <div class="page-head"><h1>Help &amp; contact</h1><p class="muted">We usually reply within one working day.</p></div>
     <div class="contact-grid">
       <div class="contact-info">
-        <div class="ci"><div class="ci-icon">✉️</div><div><strong>Email</strong><br><a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></div></div>
-        <div class="ci"><div class="ci-icon">\u{1F552}</div><div><strong>Support hours</strong><br><span class="muted">Monday to Saturday, 9 am - 7 pm IST</span></div></div>
-        <div class="ci"><div class="ci-icon">\u{1F4E6}</div><div><strong>Order help</strong><br><span class="muted">Track or cancel orders from <a href="#/orders">My orders</a>.</span></div></div>
+        <div class="ci"><div class="ci-icon">${ic('mail')}</div><div><strong>Email</strong><br><a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></div></div>
+        <div class="ci"><div class="ci-icon">${ic('clock')}</div><div><strong>Support hours</strong><br><span class="muted">Monday to Saturday, 9 am - 7 pm IST</span></div></div>
+        <div class="ci"><div class="ci-icon">${ic('package')}</div><div><strong>Order help</strong><br><span class="muted">Track or cancel orders from <a href="#/orders">My orders</a>.</span></div></div>
         <h3 class="mt-3">Frequently asked questions</h3>
         <div class="faq">
           <details><summary>Are the Reader Zone books really free?</summary><p>Yes. They are public-domain classics, free for everyone. You do not even need an account, but logging in syncs your progress and bookmarks.</p></details>
@@ -2626,7 +2828,7 @@ function initHeader() {
       const { items, total } = await api(`/books?q=${encodeURIComponent(q)}&limit=6&sort=popular`);
       if (input.value.trim() !== q) return;
       box.innerHTML = items.length
-        ? items.map((b) => `<a href="#/book/${b.id}">${miniCover(b)}<span><span class="s-title">${esc(b.title)}</span><br><span class="s-meta">${esc(b.author)} · ${money(b.price)}${b.gutenberg_id ? ' · Free to read' : ''}</span></span></a>`).join('') + `<a class="s-all" href="#/shop?q=${encodeURIComponent(q)}">See all ${total} results →</a>`
+        ? items.map((b) => `<a href="#/book/${b.id}">${miniCover(b)}<span><span class="s-title">${esc(b.title)}</span><br><span class="s-meta">${esc(b.author)} · ${money(b.price)}${b.gutenberg_id ? ' · Free to read' : ''}</span></span></a>`).join('') + `<a class="s-all" href="#/shop?q=${encodeURIComponent(q)}">See all ${total} results</a>`
         : `<div style="padding:14px" class="muted small">No books match “${esc(q)}”.</div>`;
       box.hidden = false;
     } catch { box.hidden = true; }
@@ -2668,9 +2870,8 @@ function initHeader() {
   syncThemeLabel();
   themeBtn.onclick = () => {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
     try { localStorage.setItem('siteTheme', next); } catch { /* ignore */ }
-    syncThemeLabel();
+    Motion.theme(themeBtn, () => { document.documentElement.setAttribute('data-theme', next); syncThemeLabel(); });
   };
 
   // Back to top
@@ -2688,6 +2889,21 @@ function initHeader() {
 }
 
 document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href^="#"]');
+  pressedCover = link ? $('.cover', link) || $('.cover', link.closest('.book-card') || link) : null;
+  // In-page links such as #reviews and #main scroll to their target; only #/ links are routes
+  if (link && !link.getAttribute('href').startsWith('#/')) {
+    e.preventDefault();
+    const target = document.getElementById(link.getAttribute('href').slice(1));
+    if (target) { target.scrollIntoView({ behavior: Motion.off ? 'auto' : 'smooth' }); target.tabIndex = -1; target.focus({ preventScroll: true }); }
+    return;
+  }
+  const scroller = e.target.closest('[data-scroll]');
+  if (scroller) {
+    const row = $('.book-row', scroller.closest('section'));
+    row.scrollBy({ left: Number(scroller.dataset.scroll) * row.clientWidth * 0.8, behavior: Motion.off ? 'auto' : 'smooth' });
+    return;
+  }
   const add = e.target.closest('[data-add]');
   if (add) { e.preventDefault(); addToCart(Number(add.dataset.add), 1, add); return; }
   const wish = e.target.closest('[data-wish]');

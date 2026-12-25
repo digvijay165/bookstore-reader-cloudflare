@@ -5,19 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Online Bookstore & Reader Zone</title>
   <meta name="description" content="Buy books online and read 240+ classic books free in the Reader Zone.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f3a5f'/><path d='M8 9h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H8zM24 9h-4a3 3 0 0 0-2 1v14a2 2 0 0 1 2-2h4z' fill='%23f4b942'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232a2575'/><path d='M8 9h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H8zM24 9h-4a3 3 0 0 0-2 1v14a2 2 0 0 1 2-2h4z' fill='%23ffb81c'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Mukta:wght@400;500;600;700&family=Rozha+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <script src="/js/theme.js"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
 
+  <div class="route-bar" id="routeBar" aria-hidden="true"></div>
+
   <div class="topbar">
     <div class="container topbar-inner">
-      <span>Free delivery on orders above &#8377;499 &middot; 240+ classics free to read online</span>
+      <span>Free delivery on orders above &#8377;499</span>
       <span class="topbar-links"><a href="#/about">About</a><a href="#/contact">Help &amp; Contact</a></span>
     </div>
   </div>
@@ -61,25 +63,25 @@
 
     <nav class="main-nav" id="mainNav" aria-label="Main">
       <div class="container nav-inner">
-        <a href="#/" data-nav="/">Home</a>
-        <a href="#/shop" data-nav="/shop">Shop All Books</a>
-        <a href="#/reader" data-nav="/reader" class="nav-reader">Reader Zone <span class="pill">FREE</span></a>
-        <a href="#/academic" data-nav="/academic">Academic &amp; Exams</a>
-        <a href="#/publish" data-nav="/publish">&#x270D;&#xFE0F; Write &amp; Publish</a>
-        <a href="#/shop?genre=Engineering">Engineering</a>
-        <a href="#/shop?format=comic">Comics &amp; Manga</a>
-        <a href="#/shop?format=magazine">Magazines</a>
+        <a href="#/shop" data-nav="/shop">All books</a>
+        <a href="#/reader" data-nav="/reader">Reader Zone <span class="pill">Free</span></a>
+        <a href="#/academic" data-nav="/academic">Academic &amp; exams</a>
         <a href="#/shop?sort=popular" data-nav="/shop?sort=popular">Bestsellers</a>
-        <a href="#/shop?genre=Indian%20Literature">Indian Literature</a>
+        <a href="#/shop?format=comic">Comics &amp; manga</a>
+        <a href="#/shop?format=magazine">Magazines</a>
+        <a href="#/shop?genre=Indian%20Literature">Indian literature</a>
         <a href="#/shop?genre=Hindi%20Literature">Hindi</a>
-        <a href="#/orders" data-nav="/orders">My Orders</a>
+        <a href="#/publish" data-nav="/publish">Write &amp; publish</a>
+        <a href="#/orders" data-nav="/orders" class="nav-extra">My orders</a>
+        <a href="#/about" class="nav-extra">About us</a>
+        <a href="#/contact" class="nav-extra">Help &amp; contact</a>
         <a href="#/admin" data-nav="/admin" id="adminLink" hidden>Admin Panel</a>
       </div>
     </nav>
   </header>
 
   <main id="main" tabindex="-1">
-    <div id="app" aria-live="polite"></div>
+    <div id="app"></div>
   </main>
 
   <footer class="site-footer">
@@ -89,7 +91,7 @@
           <span class="brand-mark"><svg viewBox="0 0 32 32" width="36" height="36"><rect width="32" height="32" rx="8" fill="#ffffff22"/><path d="M8 9h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H8zM24 9h-4a3 3 0 0 0-2 1v14a2 2 0 0 1 2-2h4z" fill="var(--accent)"/></svg></span>
           <span class="brand-text"><strong>Online Bookstore</strong><small>&amp; Reader Zone</small></span>
         </div>
-        <p>Your neighbourhood bookshop, online. Buy the latest bestsellers or read timeless classics free, right in your browser.</p>
+        <p>A bookshop and a free reading room. Buy new books, or read a classic in your browser.</p>
       </div>
       <div>
         <h4>Shop</h4>
@@ -130,17 +132,19 @@
     </div>
   </footer>
 
-  <button class="to-top" id="toTop" aria-label="Back to top" hidden>&uarr;</button>
+  <button class="to-top" id="toTop" aria-label="Back to top" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
 
   <nav class="tabbar" aria-label="Quick navigation">
-    <a href="#/" data-tab="/"><span>&#x1F3E0;</span>Home</a>
-    <a href="#/shop" data-tab="/shop"><span>&#x1F50D;</span>Shop</a>
-    <a href="#/reader" data-tab="/reader"><span>&#x1F4D6;</span>Read</a>
-    <a href="#/cart" data-tab="/cart"><span>&#x1F6D2;<b class="tab-badge" id="tabCartCount" hidden>0</b></span>Cart</a>
-    <a href="#/account" data-tab="/account"><span>&#x1F464;</span>Account</a>
+    <a href="#/" data-tab="/"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Home</a>
+    <a href="#/shop" data-tab="/shop"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span>Shop</a>
+    <a href="#/reader" data-tab="/reader"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span>Read</a>
+    <a href="#/cart" data-tab="/cart"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></svg><b class="tab-badge" id="tabCartCount" hidden>0</b></span>Cart</a>
+    <a href="#/account" data-tab="/account"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Account</a>
   </nav>
 
   <div class="toast-stack" id="toasts" aria-live="assertive"></div>
+  <script src="/js/icons.js"></script>
+  <script src="/js/motion.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>
