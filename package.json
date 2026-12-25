@@ -6,7 +6,10 @@
   "private": true,
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.js",
-    "dev": "node --watch --disable-warning=ExperimentalWarning server.js"
+    "dev": "node --watch --disable-warning=ExperimentalWarning server.js",
+    "cf:dev": "wrangler dev",
+    "cf:deploy": "wrangler deploy",
+    "test": "node --test test/api.test.js"
   },
   "engines": {
     "node": ">=22.13"
@@ -14,5 +17,17 @@
   "dependencies": {
     "express": "^4.21.2",
     "qrcode": "^1.5.4"
+  },
+  "imports": {
+    "#platform": {
+      "workerd": "./cloudflare/platform.js",
+      "default": "./src/platform/node.js"
+    }
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "iconv-lite": "^0.6.3"
   }
 }

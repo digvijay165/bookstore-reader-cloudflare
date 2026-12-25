@@ -2,10 +2,12 @@
 const express = require('express');
 const { db, transaction } = require('../db');
 const { audit } = require('../audit');
-const { HttpError, str, int, requireAuth, requireAdmin, rateLimiter } = require('../security');
+const { persistentLimiter } = require('../limits');
+const texts = require('../texts');
+const { HttpError, str, int, requireAuth, requireAdmin } = require('../security');
 
 const router = express.Router();
-const submitLimit = rateLimiter(10, 24 * 60 * 60 * 1000);
+const submitLimit = persistentLimiter('submit', 10, 24 * 60 * 60 * 1000);
 
 const MIN_CHARS = 500;
 const MAX_CHARS = 2_000_000; // about 350,000 words
@@ -46,16 +48,22 @@ router.get('/submissions/mine', requireAuth, (req, res) => {
 });
 
 router.get('/submissions/:id', requireAuth, (req, res) => {
-  res.json(ownSubmission(int(req.params.id, { min: 1 }), req.user));
+  const s = ownSubmission(int(req.params.id, { min: 1 }), req.user);
+  res.json({ ...s, content: texts.join('submission', s.id, s.content) });
 });
 
 router.post('/submissions', requireAuth, (req, res) => {
-  submitLimit(`submit:${req.user.id}`);
+  submitLimit(req.user.id);
   const s = readSubmission(req.body, req.user);
-  const { lastInsertRowid } = db.prepare(`INSERT INTO submissions
-    (user_id, title, author_name, genre, language, description, content, word_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(req.user.id, s.title, s.author_name, s.genre, s.language, s.description, s.content, s.word_count);
-  res.status(201).json(db.prepare(`SELECT ${LIST_COLS} FROM submissions WHERE id = ?`).get(lastInsertRowid));
+  const parts = texts.split(s.content);
+  const id = transaction(() => {
+    const { lastInsertRowid } = db.prepare(`INSERT INTO submissions
+      (user_id, title, author_name, genre, language, description, content, word_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(req.user.id, s.title, s.author_name, s.genre, s.language, s.description, parts[0], s.word_count);
+    texts.saveRest('submission', lastInsertRowid, parts);
+    return lastInsertRowid;
+  });
+  res.status(201).json(db.prepare(`SELECT ${LIST_COLS} FROM submissions WHERE id = ?`).get(id));
 });
 
 // Edit a pending or rejected submission; it goes back into the review queue
@@ -64,9 +72,13 @@ router.put('/submissions/:id', requireAuth, (req, res) => {
   if (current.user_id !== req.user.id) throw new HttpError(403, 'Only the writer can edit a submission.');
   if (current.status === 'approved') throw new HttpError(400, 'This book is already published. Contact us to make changes.');
   const s = readSubmission(req.body, req.user);
-  db.prepare(`UPDATE submissions SET title=?, author_name=?, genre=?, language=?, description=?, content=?, word_count=?,
-    status='pending', admin_note=NULL, updated_at=datetime('now') WHERE id=?`)
-    .run(s.title, s.author_name, s.genre, s.language, s.description, s.content, s.word_count, current.id);
+  const parts = texts.split(s.content);
+  transaction(() => {
+    db.prepare(`UPDATE submissions SET title=?, author_name=?, genre=?, language=?, description=?, content=?, word_count=?,
+      status='pending', admin_note=NULL, updated_at=datetime('now') WHERE id=?`)
+      .run(s.title, s.author_name, s.genre, s.language, s.description, parts[0], s.word_count, current.id);
+    texts.saveRest('submission', current.id, parts);
+  });
   res.json(db.prepare(`SELECT ${LIST_COLS} FROM submissions WHERE id = ?`).get(current.id));
 });
 
@@ -97,6 +109,8 @@ router.post('/admin/submissions/:id/approve', requireAdmin, (req, res) => {
       VALUES (?, ?, ?, ?, 0, 0, ?, ?, 'eBook', ?, ?)`)
       .run(s.title, s.author_name, s.genre, new Date().getFullYear(), s.description, s.language, featured, s.user_id);
     db.prepare('INSERT INTO book_texts (book_id, content) VALUES (?, ?)').run(lastInsertRowid, s.content);
+    db.prepare(`INSERT INTO text_parts (kind, ref_id, seq, content)
+      SELECT 'book', ?, seq, content FROM text_parts WHERE kind = 'submission' AND ref_id = ?`).run(lastInsertRowid, s.id);
     db.prepare(`UPDATE submissions SET status='approved', admin_note=?, book_id=?, reviewed_at=datetime('now') WHERE id=?`)
       .run(note || null, lastInsertRowid, s.id);
     return Number(lastInsertRowid);

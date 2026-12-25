@@ -135,8 +135,8 @@ const PAYMENT_METHODS = { cod: 'Cash on Delivery', upi: 'UPI', card: 'Credit / D
 
 function ordersWithItems(orders) {
   if (!orders.length) return [];
-  const ids = orders.map((o) => o.id);
-  const items = db.prepare(`SELECT * FROM order_items WHERE order_id IN (${ids.map(() => '?').join(',')})`).all(...ids);
+  const items = db.prepare('SELECT * FROM order_items WHERE order_id IN (SELECT value FROM json_each(?))')
+    .all(JSON.stringify(orders.map((o) => o.id)));
   return orders.map((o) => ({ ...o, items: items.filter((i) => i.order_id === o.id) }));
 }
 

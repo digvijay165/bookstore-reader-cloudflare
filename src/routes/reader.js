@@ -1,13 +1,12 @@
 // Reader Zone: full text of public-domain books, reading progress and bookmarks.
-const fs = require('node:fs');
-const path = require('node:path');
 const zlib = require('node:zlib');
 const express = require('express');
-const { db, STORE_DIR } = require('../db');
+const { readCachedText, writeCachedText, compressTexts } = require('#platform');
+const { db } = require('../db');
+const texts = require('../texts');
 const { HttpError, str, int, requireAuth } = require('../security');
 
 const router = express.Router();
-const TEXT_DIR = path.join(STORE_DIR, 'texts');
 const inFlight = new Map();
 
 // Remove the Project Gutenberg licence header/footer, keep only the book itself.
@@ -41,11 +40,11 @@ async function download(gid) {
 }
 
 async function getText(gid) {
-  const file = path.join(TEXT_DIR, `${gid}.txt`);
-  if (fs.existsSync(file)) return fs.promises.readFile(file, 'utf8');
+  const cached = await readCachedText(gid);
+  if (cached) return cached;
   if (!inFlight.has(gid)) {
     inFlight.set(gid, download(gid)
-      .then(async (text) => { await fs.promises.writeFile(file, text, 'utf8'); return text; })
+      .then(async (text) => { await writeCachedText(gid, text); return text; })
       .finally(() => inFlight.delete(gid)));
   }
   return inFlight.get(gid);
@@ -57,10 +56,10 @@ router.get('/books/:id/text', async (req, res, next) => {
     if (!book) throw new HttpError(404, 'Book not found.');
     const stored = db.prepare('SELECT content FROM book_texts WHERE book_id = ?').get(book.id);
     if (!stored && !book.gutenberg_id) throw new HttpError(403, 'This book is not available in the Reader Zone. You can buy a copy from the store.');
-    const text = stored ? stored.content : await getText(Number(book.gutenberg_id));
+    const text = stored ? texts.join('book', book.id, stored.content) : await getText(Number(book.gutenberg_id));
     res.set('Content-Type', 'text/plain; charset=utf-8');
     res.set('Cache-Control', 'private, max-age=86400');
-    if (req.acceptsEncodings('gzip')) {
+    if (compressTexts && req.acceptsEncodings('gzip')) {
       res.set('Content-Encoding', 'gzip');
       return res.send(zlib.gzipSync(text));
     }

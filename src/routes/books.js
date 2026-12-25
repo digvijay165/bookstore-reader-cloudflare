@@ -34,8 +34,8 @@ router.get('/books', (req, res) => {
   const q = str(req.query.q, { max: 100 });
   if (q) {
     for (const word of q.split(/\s+/).slice(0, 6)) {
-      where.push("(b.title || ' ' || b.author || ' ' || b.genre) LIKE ?");
-      params.push(`%${word}%`);
+      where.push("instr(lower(b.title || ' ' || b.author || ' ' || b.genre), lower(?)) > 0");
+      params.push(word);
     }
   }
   if (req.query.genre) { where.push('b.genre = ?'); params.push(String(req.query.genre)); }
@@ -57,8 +57,8 @@ router.get('/books', (req, res) => {
   if (req.query.instock === '1') where.push('b.stock > 0');
   if (req.query.ids) {
     const ids = String(req.query.ids).split(',').map(Number).filter(Number.isInteger).slice(0, 100);
-    where.push(`b.id IN (${ids.map(() => '?').join(',') || 'NULL'})`);
-    params.push(...ids);
+    where.push('b.id IN (SELECT value FROM json_each(?))');
+    params.push(JSON.stringify(ids));
   }
   if (req.query.exclude) { where.push('b.id != ?'); params.push(Number(req.query.exclude) || 0); }
 

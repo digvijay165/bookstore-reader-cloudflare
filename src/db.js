@@ -1,18 +1,11 @@
-// SQLite database (Node's built-in node:sqlite) - schema, seed data and helpers.
+// SQLite database - schema, migrations and seed data. The storage itself comes from #platform:
+// src/platform/node.js on Node, cloudflare/platform.js on Cloudflare (see "imports" in package.json).
 const crypto = require('node:crypto');
-const fs = require('node:fs');
-const path = require('node:path');
-const { DatabaseSync } = require('node:sqlite');
+const platform = require('#platform');
 const config = require('./config');
 const { hashPassword } = require('./security');
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
-// The database and cached book texts can live elsewhere (e.g. a persistent disk) via DATA_DIR
-const STORE_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : DATA_DIR;
-fs.mkdirSync(path.join(STORE_DIR, 'texts'), { recursive: true });
-
-const db = new DatabaseSync(path.join(STORE_DIR, 'bookstore.db'));
-db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+const { db, transaction } = platform;
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (
@@ -161,6 +154,28 @@ CREATE TABLE IF NOT EXISTS subscribers (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_books_genre ON books(genre);
+-- The rest of texts too long for one row (see texts.js)
+CREATE TABLE IF NOT EXISTS text_parts (
+  kind TEXT NOT NULL,
+  ref_id INTEGER NOT NULL,
+  seq INTEGER NOT NULL,
+  content TEXT NOT NULL,
+  PRIMARY KEY (kind, ref_id, seq)
+);
+CREATE TRIGGER IF NOT EXISTS trg_submission_parts AFTER DELETE ON submissions
+BEGIN DELETE FROM text_parts WHERE kind = 'submission' AND ref_id = OLD.id; END;
+CREATE TRIGGER IF NOT EXISTS trg_book_parts AFTER DELETE ON book_texts
+BEGIN DELETE FROM text_parts WHERE kind = 'book' AND ref_id = OLD.book_id; END;
+-- Recent hits on sensitive actions (see limits.js)
+CREATE TABLE IF NOT EXISTS rate_hits (bucket TEXT NOT NULL, expires_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_rate_hits ON rate_hits(bucket);
+-- Sign-ins waiting for a two-factor code (the token is stored hashed)
+CREATE TABLE IF NOT EXISTS pending_mfa (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0
+);
 `);
 
 // Migration: databases created before format/level/subject existed
@@ -190,27 +205,13 @@ CREATE INDEX IF NOT EXISTS idx_reviews_book ON reviews(book_id);
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 `);
 
-// Run fn inside a transaction; rolls back on error.
-function transaction(fn) {
-  db.exec('BEGIN');
-  try {
-    const result = fn();
-    db.exec('COMMIT');
-    return result;
-  } catch (err) {
-    db.exec('ROLLBACK');
-    throw err;
-  }
-}
-
 // Bump this whenever books.json gains new titles; missing titles are added on next start
 // without touching users, orders or books an admin has edited.
 const CATALOG_VERSION = 3;
 
 function seed() {
-  const { user_version: version } = db.prepare('PRAGMA user_version').get();
-  if (version < CATALOG_VERSION) {
-    const books = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'books.json'), 'utf8'));
+  if (platform.getCatalogVersion() < CATALOG_VERSION) {
+    const books = platform.loadCatalog();
     const find = db.prepare('SELECT id FROM books WHERE title = ? AND author = ?');
     const insert = db.prepare(`INSERT INTO books
       (title, author, genre, year, price, stock, gutenberg_id, description, language, format, level, subject, featured)
@@ -228,13 +229,13 @@ function seed() {
           b.language || 'English', b.format || 'Paperback', b.level || null, b.subject || null, b.featured || 0);
         added++;
       }
-      db.exec(`PRAGMA user_version = ${CATALOG_VERSION}`);
+      platform.setCatalogVersion(CATALOG_VERSION);
     });
     if (added) console.log(`Added ${added} books to the catalog.`);
   }
   // Create the first admin only when the store has none (later changes are made on the website)
   const admin = db.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").get();
-  if (!admin) {
+  if (!admin && (config.ADMIN_PASSWORD || platform.generateAdminPassword)) {
     let password = config.ADMIN_PASSWORD;
     if (!password) {
       password = crypto.randomBytes(12).toString('base64url');
@@ -250,4 +251,4 @@ function seed() {
 
 seed();
 
-module.exports = { db, transaction, DATA_DIR, STORE_DIR };
+module.exports = { db, transaction };

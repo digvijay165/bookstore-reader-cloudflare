@@ -1,6 +1,4 @@
-// Server configuration. Secrets come from the private .env file (see .env.example) or real environment variables.
-require('./env');
-
+// Server configuration. Secrets come from environment variables: a private .env file on Node (see .env.example), Worker secrets on Cloudflare.
 module.exports = {
   HOST: process.env.HOST || '127.0.0.1',
   PORT: Number(process.env.PORT) || 3000,

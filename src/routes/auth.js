@@ -5,19 +5,17 @@ const QRCode = require('qrcode');
 const config = require('../config');
 const { db, transaction } = require('../db');
 const { logEvent, audit } = require('../audit');
+const { persistentLimiter } = require('../limits');
 const {
-  hashPassword, verifyPassword, DUMMY_HASH, HttpError, rateLimiter, EMAIL_RE, str, requireAuth, checkPassword,
+  hashPassword, verifyPassword, DUMMY_HASH, HttpError, EMAIL_RE, str, requireAuth, checkPassword,
   newTotpSecret, verifyTotp, hashToken, newBackupCodes, normalizeBackupCode, describeDevice,
 } = require('../security');
 
 const router = express.Router();
-const loginLimit = rateLimiter(10, 10 * 60 * 1000);
-const registerLimit = rateLimiter(10, 60 * 60 * 1000);
-const mfaLimit = rateLimiter(10, 10 * 60 * 1000);
-const sensitiveLimit = rateLimiter(10, 15 * 60 * 1000);
-
-// Pending two-factor logins: token -> { userId, expires, attempts }
-const pendingMfa = new Map();
+const loginLimit = persistentLimiter('login', 10, 10 * 60 * 1000);
+const registerLimit = persistentLimiter('register', 10, 60 * 60 * 1000);
+const mfaLimit = persistentLimiter('mfa', 10, 10 * 60 * 1000);
+const sensitiveLimit = persistentLimiter('sensitive', 10, 15 * 60 * 1000);
 
 function publicUser(u) {
   return {
@@ -85,6 +83,8 @@ router.post('/register', (req, res) => {
   const email = str(req.body.email, { required: true, max: 120, field: 'Email' }).toLowerCase();
   if (!EMAIL_RE.test(email)) throw new HttpError(400, 'Please enter a valid email address.');
   checkPassword(req.body.password, { email, name });
+  // Until the store has its admin, nobody else may take the admin's address
+  if (email === config.ADMIN_EMAIL.toLowerCase()) throw new HttpError(403, 'This email address is reserved for the store admin.');
   if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) {
     throw new HttpError(409, 'An account with this email already exists. Try logging in.');
   }
@@ -126,8 +126,8 @@ router.post('/login', (req, res) => {
 
   if (user.totp_enabled) {
     const mfaToken = crypto.randomBytes(24).toString('hex');
-    pendingMfa.set(mfaToken, { userId: user.id, expires: now + 5 * 60000, attempts: 0 });
-    for (const [k, v] of pendingMfa) if (v.expires < now) pendingMfa.delete(k);
+    db.prepare('DELETE FROM pending_mfa WHERE expires_at < ?').run(now);
+    db.prepare('INSERT INTO pending_mfa (token_hash, user_id, expires_at) VALUES (?, ?, ?)').run(hashToken(mfaToken), user.id, now + 5 * 60000);
     logEvent(req, { userId: user.id, email, event: 'password accepted, waiting for 2FA code', success: true });
     return res.json({ mfa_required: true, mfa_token: mfaToken });
   }
@@ -138,20 +138,22 @@ router.post('/login', (req, res) => {
 
 router.post('/login/2fa', (req, res) => {
   mfaLimit(req.ip);
-  const pending = pendingMfa.get(String(req.body.mfa_token || ''));
-  if (!pending || pending.expires < Date.now()) throw new HttpError(401, 'Your sign-in has expired. Please enter your password again.');
-  const user = getUser(pending.userId);
+  const tokenHash = hashToken(req.body.mfa_token || '');
+  const endPending = () => db.prepare('DELETE FROM pending_mfa WHERE token_hash = ?').run(tokenHash);
+  const pending = db.prepare('SELECT * FROM pending_mfa WHERE token_hash = ?').get(tokenHash);
+  if (!pending || pending.expires_at < Date.now()) throw new HttpError(401, 'Your sign-in has expired. Please enter your password again.');
+  const user = getUser(pending.user_id);
   const method = checkSecondFactor(user, req.body.code);
   if (!method) {
-    pending.attempts++;
+    db.prepare('UPDATE pending_mfa SET attempts = attempts + 1 WHERE token_hash = ?').run(tokenHash);
     logEvent(req, { userId: user.id, email: user.email, event: 'wrong 2FA code', success: false });
-    if (pending.attempts >= 5) {
-      pendingMfa.delete(req.body.mfa_token);
+    if (pending.attempts + 1 >= 5) {
+      endPending();
       throw new HttpError(401, 'Too many wrong codes. Please sign in again.');
     }
     throw new HttpError(401, 'That code is not correct. Check your authenticator app and try again.');
   }
-  pendingMfa.delete(req.body.mfa_token);
+  endPending();
   logEvent(req, { userId: user.id, email: user.email, event: `signed in with 2FA (${method})`, success: true });
   startSession(req, res, user.id);
   res.json({ user: publicUser(user) });

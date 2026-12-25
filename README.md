@@ -7,9 +7,9 @@
 A full-stack web platform combining an online bookstore, a free in-browser e-reader,
 community publishing with editorial review, and account security features such as two-step verification.
 
-### [🌐 Live Demo: online-bookstore-and-reader-platform.onrender.com](https://online-bookstore-and-reader-platform.onrender.com)
+### [🌐 Live Demo: bookstore-reader.resumeiq.workers.dev](https://bookstore-reader.resumeiq.workers.dev)
 
-[![Live Demo](https://img.shields.io/badge/demo-live-1f8a5b?style=for-the-badge&logo=render&logoColor=white)](https://online-bookstore-and-reader-platform.onrender.com)
+[![Live Demo](https://img.shields.io/badge/demo-live-1f8a5b?style=for-the-badge&logo=cloudflare&logoColor=white)](https://bookstore-reader.resumeiq.workers.dev)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/Express-4-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
 [![SQLite](https://img.shields.io/badge/SQLite-built--in-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://nodejs.org/api/sqlite.html)
@@ -19,13 +19,13 @@ community publishing with editorial review, and account security features such a
 
 <br>
 
-<a href="https://online-bookstore-and-reader-platform.onrender.com"><img src="docs/screenshots/home.png" alt="Online Bookstore & Reader Platform home page" width="900"></a>
+<a href="https://bookstore-reader.resumeiq.workers.dev"><img src="docs/screenshots/home.png" alt="Online Bookstore & Reader Platform home page" width="900"></a>
 
 </div>
 
 > [!NOTE]
-> The live demo runs on Render's free plan. If it has been idle, the **first visit can take about a minute** to wake up.
-> Demo data (accounts, orders, published books) is reset whenever the service restarts.
+> The live demo runs on Cloudflare. Accounts, orders and published books are kept between deployments.
+> Checkout is a demonstration: no real payment is taken.
 
 ---
 
@@ -113,19 +113,20 @@ and Node.js with Express and Node's built-in SQLite on the server, so it is ligh
 |---|---|
 | **Frontend** | HTML5, CSS3 (custom properties, grid, container queries), vanilla JavaScript single-page app with hash routing |
 | **Backend** | Node.js 22+, Express 4, REST API |
-| **Database** | SQLite via Node's built-in `node:sqlite` module (no separate database server) |
+| **Database** | SQLite: in a Cloudflare Durable Object when deployed, or Node's built-in `node:sqlite` locally |
 | **Security** | scrypt password hashing, TOTP two-step verification (RFC 6238), QR codes with [`qrcode`](https://www.npmjs.com/package/qrcode) |
 | **Content** | Public-domain texts from [Project Gutenberg](https://www.gutenberg.org) |
-| **Hosting** | [Render](https://render.com) via an infrastructure-as-code blueprint (`render.yaml`) |
+| **Hosting** | [Cloudflare Workers](https://workers.cloudflare.com) (`wrangler.jsonc`) |
 
 ### Architecture
 
 ```mermaid
 flowchart LR
-    U[Browser<br/>HTML · CSS · JS SPA] -- HTTPS / JSON --> S[Express server<br/>Node.js]
-    S --> DB[(SQLite<br/>node:sqlite)]
-    S -- first open, then cached --> G[Project Gutenberg<br/>public-domain texts]
-    S --> F[Static frontend<br/>public/]
+    U[Browser<br/>HTML · CSS · JS SPA] -- pages --> F[Workers static assets<br/>public/]
+    U -- /api --> W[Worker] --> S[Durable Object<br/>Express app]
+    S --> DB[(SQLite)]
+    S --> K[(Workers KV<br/>book texts)]
+    S -- first open only --> G[Project Gutenberg]
 ```
 
 ---
@@ -139,8 +140,8 @@ flowchart LR
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/digvijay165/Online-bookstore-and-reader-platform.git
-cd Online-bookstore-and-reader-platform
+git clone https://github.com/digvijay165/bookstore-reader-cloudflare.git
+cd bookstore-reader-cloudflare
 
 # 2. Install dependencies
 npm install
@@ -184,21 +185,29 @@ Store settings such as coupons, shipping and security limits live in [`src/confi
 
 ## ☁️ Deployment
 
-The project includes a [Render Blueprint](render.yaml) for one-click deployment.
+The site runs on [Cloudflare Workers](https://workers.cloudflare.com), set up in [`wrangler.jsonc`](wrangler.jsonc):
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/digvijay165/Online-bookstore-and-reader-platform)
+| Cloudflare service | Used for |
+|---|---|
+| **Workers static assets** | Pages, styles and scripts, with security headers from `public/_headers` |
+| **Durable Object with SQLite** | The Express API and its database: accounts, catalogue, carts, orders and manuscripts |
+| **Workers KV** | Cached texts of the free classics |
+| **Worker secrets** | `ADMIN_PASSWORD` |
 
-1. Click **Deploy to Render** and sign in.
-2. Enter a strong `ADMIN_PASSWORD` when asked. It is stored securely by Render, never in the repository.
-3. Click **Deploy Blueprint**. The site is live in a few minutes, and every push to `main` redeploys it automatically.
+To deploy your own copy, change `ADMIN_NAME` and `ADMIN_EMAIL` in `wrangler.jsonc`, then:
 
-To keep an eye on the live site, point an uptime monitor such as [UptimeRobot](https://uptimerobot.com) at
-`https://online-bookstore-and-reader-platform.onrender.com/health`. A 5-minute HTTP(s) or keyword check for `"ok"` works;
-Render's own health check uses the same path.
+```bash
+npx wrangler login
+npm run cf:deploy
+npx wrangler secret put ADMIN_PASSWORD   # creates the admin account
+```
 
-> [!TIP]
-> The free plan does not keep the SQLite database between restarts. For permanent data, switch to a paid instance,
-> attach a disk (for example at `/var/data`) and set `DATA_DIR=/var/data`.
+The first deploy creates the KV namespace and the database. `npm run cf:dev` runs the same setup on your computer.
+
+Uptime monitors can poll `https://bookstore-reader.resumeiq.workers.dev/health`, which reports `"ok"` while the database answers.
+
+The project also still runs on any Node host. A [Render Blueprint](render.yaml) is included; Render's free plan
+resets the database on every restart.
 
 ---
 
@@ -239,13 +248,18 @@ All endpoints are under `/api` and exchange JSON. State-changing requests requir
 ## 📁 Project Structure
 
 ```
-Online-bookstore-and-reader-platform/
-├── server.js              # Express app: security headers, sessions, routing, static files
+bookstore-reader-cloudflare/
+├── server.js              # Entry point on Node
+├── cloudflare/            # Entry point and storage on Cloudflare
+├── wrangler.jsonc         # Cloudflare deployment settings
+├── test/                  # End-to-end API tests
 ├── render.yaml            # Render deployment blueprint
 ├── .env.example           # Template for private settings (copy to .env)
 ├── data/
 │   └── books.json         # Catalog used to seed the database
 ├── src/
+│   ├── app.js             # Express app: security headers, sessions and routing
+│   ├── platform/          # Storage on Node
 │   ├── config.js          # Ports, security limits, shipping and coupons
 │   ├── db.js              # SQLite schema, migrations and seeding
 │   ├── security.js        # Password hashing and policy, TOTP, auth middleware, validation
@@ -282,7 +296,7 @@ Online-bookstore-and-reader-platform/
 
 - GitHub: [@digvijay165](https://github.com/digvijay165)
 - Email: [digvijaysingh5360@gmail.com](mailto:digvijaysingh5360@gmail.com)
-- Live project: [online-bookstore-and-reader-platform.onrender.com](https://online-bookstore-and-reader-platform.onrender.com)
+- Live project: [bookstore-reader.resumeiq.workers.dev](https://bookstore-reader.resumeiq.workers.dev)
 
 <div align="center">
 
